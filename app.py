@@ -1,0 +1,266 @@
+import os
+import logging
+import secrets
+from flask import Flask, render_template, jsonify, request, session, redirect, url_for
+import threading
+from datetime import datetime
+from trading_bot import TradingBot, state
+from telegram_notifications import TelegramNotifier
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s [%(levelname)s] %(message)s',
+    datefmt='%Y-%m-%d %H:%M:%S'
+)
+
+app = Flask(__name__)
+
+# Генерируем безопасный случайный ключ если SESSION_SECRET не установлен
+SESSION_SECRET = os.getenv('SESSION_SECRET')
+if not SESSION_SECRET:
+    SESSION_SECRET = secrets.token_hex(32)
+    logging.warning("⚠️  SESSION_SECRET не установлен! Используется случайно сгенерированный ключ. Установите SESSION_SECRET в секретах для постоянства сессий между перезапусками.")
+
+app.secret_key = SESSION_SECRET
+
+# Глобальные переменные
+bot_instance = None
+bot_thread = None
+bot_running = False
+telegram_notifier = None
+
+def init_telegram():
+    """Инициализация Telegram уведомлений"""
+    global telegram_notifier
+    
+    bot_token = os.getenv('TELEGRAM_BOT_TOKEN', '')
+    chat_id = os.getenv('TELEGRAM_CHAT_ID', '')
+    
+    if bot_token and chat_id:
+        telegram_notifier = TelegramNotifier(bot_token, chat_id)
+        logging.info("Telegram notifier initialized")
+    else:
+        logging.warning("Telegram credentials not configured")
+
+def bot_main_loop():
+    """Основной цикл торгового бота"""
+    global bot_running, bot_instance
+    
+    try:
+        bot_instance = TradingBot(telegram_notifier=telegram_notifier)
+        logging.info("Trading bot initialized")
+        
+        def should_continue():
+            return bot_running
+        
+        bot_instance.strategy_loop(should_continue=should_continue)
+    except Exception as e:
+        logging.error(f"Bot error: {e}")
+        bot_running = False
+
+@app.route('/')
+def index():
+    """Главная страница - дашборд"""
+    return render_template('dashboard.html')
+
+@app.route('/api/status')
+def api_status():
+    """Получение текущего статуса бота"""
+    try:
+        # Получаем текущие направления SAR
+        directions = {}
+        if bot_instance:
+            directions = bot_instance.get_current_directions()
+        
+        # Получаем текущую цену
+        current_price = bot_instance.get_current_price() if bot_instance else 3000.0
+        
+        return jsonify({
+            'bot_running': bot_running,
+            'paper_mode': os.getenv('RUN_IN_PAPER', '1') == '1',
+            'balance': state.get('balance', 1000),
+            'available': state.get('available', 1000),
+            'in_position': state.get('in_position', False),
+            'position': state.get('position'),
+            'current_price': current_price,
+            'directions': directions,
+            'trades': state.get('trades', [])
+        })
+    except Exception as e:
+        logging.error(f"Status error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/start_bot', methods=['POST'])
+def api_start_bot():
+    """Запуск торгового бота"""
+    global bot_running, bot_thread
+    
+    if bot_running:
+        return jsonify({'error': 'Бот уже запущен'}), 400
+    
+    try:
+        bot_running = True
+        bot_thread = threading.Thread(target=bot_main_loop, daemon=True)
+        bot_thread.start()
+        
+        logging.info("Trading bot started")
+        return jsonify({'message': 'Бот успешно запущен', 'status': 'running'})
+    except Exception as e:
+        bot_running = False
+        logging.error(f"Start bot error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/stop_bot', methods=['POST'])
+def api_stop_bot():
+    """Остановка торгового бота"""
+    global bot_running
+    
+    if not bot_running:
+        return jsonify({'error': 'Бот уже остановлен'}), 400
+    
+    try:
+        bot_running = False
+        logging.info("Trading bot stopped")
+        return jsonify({'message': 'Бот успешно остановлен', 'status': 'stopped'})
+    except Exception as e:
+        logging.error(f"Stop bot error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/close_position', methods=['POST'])
+def api_close_position():
+    """Принудительное закрытие позиции"""
+    if not state.get('in_position'):
+        return jsonify({'error': 'Нет открытой позиции'}), 400
+    
+    try:
+        if bot_instance:
+            trade = bot_instance.close_position(close_reason='manual')
+            if trade:
+                return jsonify({'message': 'Позиция успешно закрыта', 'trade': trade})
+            else:
+                return jsonify({'error': 'Ошибка закрытия позиции'}), 500
+        else:
+            return jsonify({'error': 'Бот не инициализирован'}), 500
+    except Exception as e:
+        logging.error(f"Close position error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/send_test_message', methods=['POST'])
+def api_send_test_message():
+    """Отправка тестового сообщения в Telegram"""
+    if not telegram_notifier:
+        return jsonify({'error': 'Telegram не настроен'}), 400
+    
+    try:
+        message = f"""
+🤖 <b>Тестовое уведомление</b>
+
+Бот работает корректно и готов к отправке уведомлений!
+
+⏰ Время: {datetime.utcnow().strftime("%H:%M:%S UTC")}
+💰 Баланс: ${state.get('balance', 0):.2f}
+        """.strip()
+        
+        success = telegram_notifier.send_message(message)
+        if success:
+            return jsonify({'message': 'Тестовое сообщение отправлено в Telegram'})
+        else:
+            return jsonify({'error': 'Ошибка отправки сообщения'}), 500
+    except Exception as e:
+        logging.error(f"Test message error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/telegram_info')
+def api_telegram_info():
+    """Получение информации о Telegram боте"""
+    owner_id = os.getenv('TELEGRAM_OWNER_ID', 'NOT_SET')
+    
+    webhook_status = 'not_set'
+    if telegram_notifier and telegram_notifier.bot_token:
+        webhook_status = 'configured'
+    
+    return jsonify({
+        'owner_id': owner_id,
+        'webhook_status': webhook_status,
+        'bot_configured': telegram_notifier is not None
+    })
+
+@app.route('/api/debug_sar')
+def api_debug_sar():
+    """Получение отладочной информации о SAR индикаторе"""
+    if not bot_instance:
+        return jsonify({'error': 'Бот не инициализирован'}), 500
+    
+    try:
+        debug_data = {
+            'timestamp': datetime.utcnow().isoformat(),
+            'current_price': bot_instance.get_current_price(),
+            'sar_data': {}
+        }
+        
+        for tf in ['15m', '5m', '1m']:
+            df = bot_instance.fetch_ohlcv_tf(tf, limit=50)
+            if df is not None and len(df) > 0:
+                psar = bot_instance.compute_psar(df)
+                direction = bot_instance.get_direction_from_psar(df)
+                
+                last_close = df['close'].iloc[-1]
+                last_psar = psar.iloc[-1] if psar is not None else 0
+                
+                debug_data['sar_data'][tf] = {
+                    'direction': direction,
+                    'last_close': f"{last_close:.2f}",
+                    'last_psar': f"{last_psar:.2f}",
+                    'close_vs_psar': f"{(last_close - last_psar):.2f}",
+                    'last_candles': [
+                        {
+                            'time': row['datetime'].strftime('%H:%M'),
+                            'open': f"{row['open']:.2f}",
+                            'high': f"{row['high']:.2f}",
+                            'low': f"{row['low']:.2f}",
+                            'close': f"{row['close']:.2f}"
+                        }
+                        for _, row in df.tail(5).iterrows()
+                    ]
+                }
+            else:
+                debug_data['sar_data'][tf] = {'error': 'No data'}
+        
+        return jsonify(debug_data)
+    except Exception as e:
+        logging.error(f"Debug SAR error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/get_global_state')
+def api_get_global_state():
+    """Получение глобального состояния для Telegram бота"""
+    return jsonify({
+        'bot_running': bot_running,
+        'balance': state.get('balance', 1000),
+        'available': state.get('available', 1000),
+        'in_position': state.get('in_position', False),
+        'current_price': bot_instance.get_current_price() if bot_instance else 3000.0
+    })
+
+@app.route('/webhook/telegram', methods=['POST'])
+def telegram_webhook():
+    """Webhook для Telegram бота"""
+    if not telegram_notifier:
+        return 'OK', 200
+    
+    try:
+        update = request.get_json()
+        if update and 'message' in update:
+            telegram_notifier.handle_message(update['message'])
+    except Exception as e:
+        logging.error(f"Telegram webhook error: {e}")
+    
+    return 'OK', 200
+
+# Инициализация Telegram при загрузке модуля
+init_telegram()
+
+if __name__ == '__main__':
+    # Запуск Flask приложения
+    port = int(os.getenv('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=False)
