@@ -1,11 +1,15 @@
 import os
 import logging
 import secrets
+from dotenv import load_dotenv
 from flask import Flask, render_template, jsonify, request, session, redirect, url_for
 import threading
 from datetime import datetime
 from trading_bot import TradingBot, state
 from telegram_notifications import TelegramNotifier
+
+# Загружаем переменные окружения из .env файла
+load_dotenv()
 
 logging.basicConfig(
     level=logging.INFO,
