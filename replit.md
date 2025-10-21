@@ -4,19 +4,21 @@ This is a cryptocurrency trading bot application that implements an automated tr
 
 # Recent Changes
 
-## October 21, 2025 - Интеграция внешних сигналов и Telegram
+## October 21, 2025 - Интеграция внешних сигналов и Telegram + изменение баланса
 - **Система сигналов**: Добавлена автоматическая отправка JSON сигналов на внешний webhook при открытии/закрытии позиций
 - **Формат сигналов**: 
   - LONG OPEN/CLOSE: `{"settings": {"targetUrl": "...", "openType": "LONG", "mode": "OPEN/CLOSE"}}`
   - SHORT OPEN/CLOSE: `{"settings": {"targetUrl": "...", "openType": "SHORT", "mode": "OPEN/CLOSE"}}`
 - **Новые переменные окружения**:
-  - SIGNAL_WEBHOOK_URL - URL для отправки сигналов
+  - SIGNAL_WEBHOOK_URL - URL для отправки сигналов (https://traci-unflashy-questingly.ngrok-free.dev/trade/start)
   - SIGNAL_AUTH_TOKEN - токен авторизации
   - TELEGRAM_BOT_TOKEN - токен Telegram бота
   - TELEGRAM_CHAT_ID - ID чата для уведомлений
   - TELEGRAM_OWNER_ID - ID владельца бота
 - **Telegram уведомления**: Активированы уведомления о сделках в Telegram
 - **Файл конфигурации**: Добавлен .env для локального хранения секретов (в .gitignore)
+- **Изменение баланса**: Стартовый банк изменен с $1000 на $10
+- **Размер сделок**: 10% от банка ($1 при балансе $10, с плечом 500x = $500 позиция)
 
 ## October 09, 2025 - Удаление системы аутентификации
 - **Упрощение доступа**: Полностью удалена система логина/пароля по запросу пользователя
@@ -69,10 +71,11 @@ Preferred communication style: Simple, everyday language.
 - **Algorithm**: Simplified SAR (Parabolic SAR) strategy using 15m and 1m timeframes
 - **Entry Condition**: Open position when 15m SAR = 1m SAR direction
 - **Exit Condition**: Close position when 1m SAR changes direction
-- **Risk Management**: Fixed 10% position sizing, 2-minute minimum trade duration, 1-minute pause between trades
-- **Operating Modes**: Paper trading mode with $1000 starting balance
+- **Risk Management**: 10% position sizing (динамический расчет от текущего баланса), 2-minute minimum trade duration, no pause between trades
+- **Operating Modes**: Paper trading mode with $10 starting balance
 - **Position Management**: Long/short positions with x500 leverage, automatic entry/exit based on SAR signal alignment
 - **Trade Duration**: Random position close time between 6-12 minutes (360-720 seconds) generated for each trade
+- **Position Sizing**: 10% от текущего баланса × leverage 500x (при $10 баланса = $1 × 500 = $500 позиция)
 
 ## Data Storage
 - **State Persistence**: JSON file-based storage for bot state, trading history, and configuration
