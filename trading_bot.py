@@ -10,6 +10,7 @@ import pandas as pd
 from ta.trend import PSARIndicator
 import logging
 from market_simulator import MarketSimulator
+from signal_sender import SignalSender
 # Google Sheets integration removed
 
 # ========== Конфигурация ==========
@@ -46,6 +47,7 @@ state = {
 class TradingBot:
     def __init__(self, telegram_notifier=None):
         self.notifier = telegram_notifier
+        self.signal_sender = SignalSender()
         # Google Sheets integration removed
         
         # Выбираем режим работы: симулятор или реальная биржа
@@ -201,6 +203,12 @@ class TradingBot:
             if self.notifier:
                 self.notifier.send_position_opened(state["position"], price, trade_number, state["balance"])
             
+            # Send signal to external service
+            if state["position"]["side"] == "long":
+                self.signal_sender.send_open_long()
+            else:
+                self.signal_sender.send_open_short()
+            
             # Google Sheets reporting removed
             
             return state["position"]
@@ -243,6 +251,12 @@ class TradingBot:
                 
                 # Логируем информацию об открытой позиции с случайным временем закрытия
                 logging.info(f"Position opened with random close time: {close_time_seconds}s ({close_time_seconds/60:.1f} minutes)")
+                
+                # Send signal to external service
+                if state["position"]["side"] == "long":
+                    self.signal_sender.send_open_long()
+                else:
+                    self.signal_sender.send_open_short()
                 
                 # Telegram notification removed (already sent in paper trading branch)
                 
@@ -300,6 +314,12 @@ class TradingBot:
                 self.notifier.send_position_closed(trade, trade_number, state["balance"])
                 # Balance update notification removed by user request
             
+            # Send signal to external service
+            if state["position"]["side"] == "long":
+                self.signal_sender.send_close_long()
+            else:
+                self.signal_sender.send_close_short()
+            
             # Google Sheets reporting removed
             
             self.append_trade(trade)
@@ -351,6 +371,12 @@ class TradingBot:
                 }
                 
                 self.append_trade(trade)
+                
+                # Send signal to external service
+                if trade["side"] == "long":
+                    self.signal_sender.send_close_long()
+                else:
+                    self.signal_sender.send_close_short()
                 
                 # Telegram notification removed (already sent in paper trading branch)
                 
