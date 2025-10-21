@@ -57,7 +57,7 @@ class SignalSender:
                 self.webhook_url,
                 json=payload,
                 headers=headers,
-                timeout=10
+                timeout=30
             )
             
             if response.status_code in [200, 201, 202]:

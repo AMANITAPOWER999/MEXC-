@@ -4,6 +4,20 @@ This is a cryptocurrency trading bot application that implements an automated tr
 
 # Recent Changes
 
+## October 21, 2025 - Интеграция внешних сигналов и Telegram
+- **Система сигналов**: Добавлена автоматическая отправка JSON сигналов на внешний webhook при открытии/закрытии позиций
+- **Формат сигналов**: 
+  - LONG OPEN/CLOSE: `{"settings": {"targetUrl": "...", "openType": "LONG", "mode": "OPEN/CLOSE"}}`
+  - SHORT OPEN/CLOSE: `{"settings": {"targetUrl": "...", "openType": "SHORT", "mode": "OPEN/CLOSE"}}`
+- **Новые переменные окружения**:
+  - SIGNAL_WEBHOOK_URL - URL для отправки сигналов
+  - SIGNAL_AUTH_TOKEN - токен авторизации
+  - TELEGRAM_BOT_TOKEN - токен Telegram бота
+  - TELEGRAM_CHAT_ID - ID чата для уведомлений
+  - TELEGRAM_OWNER_ID - ID владельца бота
+- **Telegram уведомления**: Активированы уведомления о сделках в Telegram
+- **Файл конфигурации**: Добавлен .env для локального хранения секретов (в .gitignore)
+
 ## October 09, 2025 - Удаление системы аутентификации
 - **Упрощение доступа**: Полностью удалена система логина/пароля по запросу пользователя
 - **Открытый дашборд**: Веб-интерфейс теперь доступен всем без авторизации
