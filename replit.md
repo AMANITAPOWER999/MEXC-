@@ -31,9 +31,9 @@ This is a cryptocurrency trading bot application that implements an automated tr
   - Кнопка "Выход" из интерфейса
 - **Безопасность**: SESSION_SECRET по-прежнему используется для Flask сессий
 
-## September 13, 2025 - Случайное время сделок 6-12 минут
-- **Логика времени сделок**: Изменена с фиксированных 15 минут на случайное время от 6 до 12 минут для каждой позиции
-- **Реализация**: Генерируется случайное значение от 360 до 720 секунд при открытии каждой позиции
+## October 22, 2025 - Изменение времени закрытия позиций на 10-15 минут
+- **Логика времени сделок**: Изменено с 6-12 минут на случайное время от 10 до 15 минут для каждой позиции
+- **Реализация**: Генерируется случайное значение от 600 до 900 секунд при открытии каждой позиции
 - **Приоритет закрытия**: 1) Случайное время → 2) Тейк профит 150% → 3) Смена 1m SAR
 - **Логирование**: Добавлено отображение выбранного времени закрытия при открытии позиции
 
@@ -74,7 +74,7 @@ Preferred communication style: Simple, everyday language.
 - **Risk Management**: 10% position sizing (динамический расчет от текущего баланса), 2-minute minimum trade duration, no pause between trades
 - **Operating Modes**: Paper trading mode with $10 starting balance
 - **Position Management**: Long/short positions with x500 leverage, automatic entry/exit based on SAR signal alignment
-- **Trade Duration**: Random position close time between 6-12 minutes (360-720 seconds) generated for each trade
+- **Trade Duration**: Random position close time between 10-15 minutes (600-900 seconds) generated for each trade
 - **Position Sizing**: 10% от текущего баланса × leverage 500x (при $10 баланса = $1 × 500 = $500 позиция)
 
 ## Data Storage
