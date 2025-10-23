@@ -8,7 +8,6 @@ class TradingDashboard {
         
         // Initial load
         this.updateDashboard();
-        this.loadTelegramInfo();
     }
 
 
@@ -29,11 +28,6 @@ class TradingDashboard {
 
         document.getElementById('debug-sar').addEventListener('click', () => {
             this.toggleDebugInfo();
-        });
-        
-        // Telegram test button
-        document.getElementById('test-telegram').addEventListener('click', () => {
-            this.sendTestTelegramMessage();
         });
     }
 
@@ -104,79 +98,6 @@ class TradingDashboard {
         } catch (error) {
             this.showNotification('error', 'Ошибка связи с сервером');
             console.error('Close position error:', error);
-        }
-    }
-
-    async sendTestTelegramMessage() {
-        try {
-            const response = await fetch('/api/send_test_message', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            });
-
-            const data = await response.json();
-            
-            if (response.ok) {
-                this.showNotification('success', data.message);
-            } else {
-                this.showNotification('error', data.error);
-            }
-        } catch (error) {
-            this.showNotification('error', 'Ошибка отправки тестового сообщения');
-            console.error('Test telegram message error:', error);
-        }
-    }
-
-    async loadTelegramInfo() {
-        try {
-            const response = await fetch('/api/telegram_info');
-            const data = await response.json();
-            
-            if (response.ok) {
-                this.updateTelegramInfo(data);
-            } else {
-                console.error('Failed to load telegram info:', data.error);
-            }
-        } catch (error) {
-            console.error('Load telegram info error:', error);
-        }
-    }
-
-    updateTelegramInfo(data) {
-        // Update owner ID
-        const ownerIdElement = document.getElementById('owner-id');
-        if (ownerIdElement) {
-            ownerIdElement.textContent = data.owner_id !== 'NOT_SET' ? data.owner_id : 'НЕ УСТАНОВЛЕН';
-        }
-
-        // Update webhook status
-        const webhookStatusElement = document.getElementById('webhook-status');
-        if (webhookStatusElement) {
-            let statusText = 'Не настроен';
-            let statusClass = 'bg-danger';
-            
-            switch(data.webhook_status) {
-                case 'configured':
-                    statusText = 'Настроен';
-                    statusClass = 'bg-success';
-                    break;
-                case 'not_set':
-                    statusText = 'Не установлен';
-                    statusClass = 'bg-warning';
-                    break;
-                case 'error':
-                    statusText = 'Ошибка';
-                    statusClass = 'bg-danger';
-                    break;
-                default:
-                    statusText = 'Не настроен';
-                    statusClass = 'bg-secondary';
-            }
-            
-            webhookStatusElement.textContent = statusText;
-            webhookStatusElement.className = `badge ${statusClass}`;
         }
     }
 
