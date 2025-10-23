@@ -1,6 +1,6 @@
 # Overview
 
-This is a cryptocurrency trading bot application that implements an automated trading strategy with a market simulator. The system uses SAR (Parabolic SAR) indicators across multiple timeframes (1m, 3m, 15m) to generate trading signals for ETH/USDT. The application features a Flask-based web dashboard for monitoring and controlling the bot, along with Telegram notifications for trade alerts.
+This is a cryptocurrency trading bot application that implements an automated trading strategy with a market simulator. The system uses SAR (Parabolic SAR) indicators across multiple timeframes (1m, 5m, 15m) to generate trading signals for BTC/USDT. The application features a Flask-based web dashboard for monitoring and controlling the bot, along with Telegram notifications for trade alerts.
 
 # Recent Changes
 

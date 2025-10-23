@@ -19,7 +19,7 @@ API_SECRET = os.getenv("MEXC_SECRET", "")
 RUN_IN_PAPER = os.getenv("RUN_IN_PAPER", "1") == "1"
 USE_SIMULATOR = os.getenv("USE_SIMULATOR", "0") == "1"  # Переключаемся на реальные данные с новыми API ключами
 
-SYMBOL = "ETH/USDT"  # MEXC spot/futures symbol format  # инструмент
+SYMBOL = "BTC/USDT"  # MEXC spot/futures symbol format  # инструмент
 LEVERAGE = 500  # плечо (фиксированное)
 ISOLATED = True  # изолированная маржа
 POSITION_PERCENT = 0.10  # 10% от доступного баланса
@@ -53,7 +53,7 @@ class TradingBot:
         # Выбираем режим работы: симулятор или реальная биржа
         if USE_SIMULATOR:
             logging.info("Initializing market simulator")
-            self.simulator = MarketSimulator(initial_price=3000, volatility=0.02)
+            self.simulator = MarketSimulator(initial_price=60000, volatility=0.02)
             self.exchange = None
         else:
             logging.info("Initializing MEXC exchange connection")

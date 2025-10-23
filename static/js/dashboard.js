@@ -322,7 +322,7 @@ class TradingDashboard {
             positionSide.className = position.side === 'long' ? 'badge bg-success' : 'badge bg-danger';
             
             document.getElementById('pos-entry').textContent = `$${position.entry_price.toFixed(2)}`;
-            document.getElementById('pos-size').textContent = `${position.size_base.toFixed(6)} ETH`;
+            document.getElementById('pos-size').textContent = `${position.size_base.toFixed(6)} BTC`;
             document.getElementById('pos-notional').textContent = `$${position.notional.toFixed(2)}`;
             
             const entryTime = new Date(position.entry_time);

@@ -56,11 +56,11 @@ class TelegramNotifier:
         
         message = f"""
 ✅ <b>POSITION OPENED #{trade_number}</b>
-{side_emoji} <b>{side_text} ETH/USDT</b> (10.0% of bank)
+{side_emoji} <b>{side_text} BTC/USDT</b> (10.0% of bank)
 
 💰 <b>Entry Price:</b> ${position["entry_price"]:.2f}
 💰 <b>Current Price:</b> ${current_price:.2f}
-🎯 <b>Size:</b> {position["size_base"]:.6f} ETH
+🎯 <b>Size:</b> {position["size_base"]:.6f} BTC
 💼 <b>Notional:</b> ${position["notional"]:.2f}
 💼 <b>Margin:</b> ${position["notional"]/500:.2f}
 ⚡ <b>Leverage:</b> x500
@@ -101,12 +101,12 @@ class TelegramNotifier:
         
         message = f"""
 ✅ <b>POSITION CLOSED #{trade_number}</b>
-{side_emoji} <b>{side_text} ETH/USDT</b> (10.0% of bank)
+{side_emoji} <b>{side_text} BTC/USDT</b> (10.0% of bank)
 {reason_emoji} <b>Reason:</b> {reason_text}
 
 💰 <b>Entry Price:</b> ${trade["entry_price"]:.2f}
 💰 <b>Exit Price:</b> ${trade["exit_price"]:.2f}
-🎯 <b>Size:</b> {trade["size_base"]:.6f} ETH
+🎯 <b>Size:</b> {trade["size_base"]:.6f} BTC
 💼 <b>Notional:</b> ${trade["notional"]:.2f}
 💼 <b>Margin:</b> ${margin:.2f}
 ⚡ <b>Leverage:</b> x500
@@ -229,7 +229,7 @@ Available notifications:
 {status_emoji} <b>Bot Status:</b> {"Running" if bot_running else "Stopped"}
 💰 <b>Balance:</b> ${balance:.2f}
 {position_emoji} <b>Position:</b> {"Active" if in_position else "None"}
-💱 <b>ETH Price:</b> ${current_price:.2f}
+💱 <b>BTC Price:</b> ${current_price:.2f}
             """.strip()
             
             self.send_message_to_chat(chat_id, message)
