@@ -25,8 +25,8 @@ ISOLATED = True  # изолированная маржа
 POSITION_PERCENT = 0.10  # 10% от доступного баланса
 TIMEFRAMES = {"1m": 1, "5m": 5, "15m": 15}  # Меняем 3m на 5m (MEXC не поддерживает 3m)
 MIN_TRADE_SECONDS = 120  # минимальная длительность сделки 2 минуты
-MIN_RANDOM_TRADE_SECONDS = 600  # минимальная случайная длительность сделки 10 минут
-MAX_RANDOM_TRADE_SECONDS = 900  # максимальная случайная длительность сделки 15 минут
+MIN_RANDOM_TRADE_SECONDS = 480  # минимальная случайная длительность сделки 8 минут
+MAX_RANDOM_TRADE_SECONDS = 780  # максимальная случайная длительность сделки 13 минут
 PAUSE_BETWEEN_TRADES = 0  # пауза между сделками убрана
 START_BANK = 10.0  # стартовый банк (для бумажной торговли / учета)
 DASHBOARD_MAX = 20
@@ -173,7 +173,7 @@ class TradingBot:
             # Вычитаем маржу из доступного баланса
             state["available"] -= margin
             
-            # Генерируем случайное время закрытия от 6 до 12 минут
+            # Генерируем случайное время закрытия от 8 до 13 минут
             close_time_seconds = random.randint(MIN_RANDOM_TRADE_SECONDS, MAX_RANDOM_TRADE_SECONDS)
             
             # Генерируем номер сделки для Telegram (отдельный счетчик)
@@ -234,7 +234,7 @@ class TradingBot:
                 # Вычитаем маржу из доступного баланса
                 state["available"] -= margin
                 
-                # Генерируем случайное время закрытия от 6 до 12 минут
+                # Генерируем случайное время закрытия от 8 до 13 минут
                 close_time_seconds = random.randint(MIN_RANDOM_TRADE_SECONDS, MAX_RANDOM_TRADE_SECONDS)
                 
                 state["in_position"] = True
@@ -460,7 +460,7 @@ class TradingBot:
                     entry_t = datetime.fromisoformat(state["position"]["entry_time"])
                     trade_duration = (datetime.utcnow() - entry_t).total_seconds()
                     
-                    # Принудительное закрытие по случайному времени (6-12 минут)
+                    # Принудительное закрытие по случайному времени (8-13 минут)
                     position_close_time = state["position"].get("close_time_seconds", MAX_RANDOM_TRADE_SECONDS)
                     if trade_duration >= position_close_time:
                         minutes = position_close_time / 60
