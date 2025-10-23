@@ -4,13 +4,19 @@ This is a cryptocurrency trading bot application that implements an automated tr
 
 # Recent Changes
 
-## October 23, 2025 - Обновление формата сигналов и изменение инструмента на BTC
+## October 23, 2025 - Обновление формата сигналов и полная миграция на BTC
 - **Формат сигналов обновлен**: Добавлены поля openPercent и closePercent в JSON payload
   - LONG OPEN: `{"settings": {"targetUrl": "BTC_USDT", "openType": "LONG", "openPercent": 10, "closeType": "LONG", "closePercent": 100, "mode": "OPEN"}}`
   - LONG CLOSE: `{"settings": {"targetUrl": "BTC_USDT", "openType": "LONG", "openPercent": 10, "closeType": "LONG", "closePercent": 100, "mode": "CLOSE"}}`
   - SHORT OPEN: `{"settings": {"targetUrl": "BTC_USDT", "openType": "SHORT", "openPercent": 10, "closeType": "SHORT", "closePercent": 100, "mode": "OPEN"}}`
   - SHORT CLOSE: `{"settings": {"targetUrl": "BTC_USDT", "openType": "LONG", "openPercent": 10, "closeType": "LONG", "closePercent": 100, "mode": "CLOSE"}}`
-- **Инструмент в targetUrl**: Изменен с ETH_USDT на BTC_USDT
+- **Торговый инструмент**: Полная миграция с ETH/USDT на BTC/USDT
+- **Изменения во всех компонентах**:
+  - SYMBOL в trading_bot.py: "BTC/USDT"
+  - Начальная цена симулятора: 60000 (вместо 3000)
+  - Все Telegram уведомления: BTC/USDT вместо ETH/USDT
+  - Dashboard UI: "Цена BTC", "OKX BTC/USDT x500"
+  - Размер позиций в BTC вместо ETH
 
 ## October 21, 2025 - Интеграция внешних сигналов и Telegram + изменение баланса
 - **Система сигналов**: Добавлена автоматическая отправка JSON сигналов на внешний webhook при открытии/закрытии позиций
