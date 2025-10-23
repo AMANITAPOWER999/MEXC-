@@ -4,11 +4,16 @@ This is a cryptocurrency trading bot application that implements an automated tr
 
 # Recent Changes
 
+## October 23, 2025 - Обновление формата сигналов и изменение инструмента на BTC
+- **Формат сигналов обновлен**: Добавлены поля openPercent и closePercent в JSON payload
+  - LONG OPEN: `{"settings": {"targetUrl": "BTC_USDT", "openType": "LONG", "openPercent": 10, "closeType": "LONG", "closePercent": 100, "mode": "OPEN"}}`
+  - LONG CLOSE: `{"settings": {"targetUrl": "BTC_USDT", "openType": "LONG", "openPercent": 10, "closeType": "LONG", "closePercent": 100, "mode": "CLOSE"}}`
+  - SHORT OPEN: `{"settings": {"targetUrl": "BTC_USDT", "openType": "SHORT", "openPercent": 10, "closeType": "SHORT", "closePercent": 100, "mode": "OPEN"}}`
+  - SHORT CLOSE: `{"settings": {"targetUrl": "BTC_USDT", "openType": "LONG", "openPercent": 10, "closeType": "LONG", "closePercent": 100, "mode": "CLOSE"}}`
+- **Инструмент в targetUrl**: Изменен с ETH_USDT на BTC_USDT
+
 ## October 21, 2025 - Интеграция внешних сигналов и Telegram + изменение баланса
 - **Система сигналов**: Добавлена автоматическая отправка JSON сигналов на внешний webhook при открытии/закрытии позиций
-- **Формат сигналов**: 
-  - LONG OPEN/CLOSE: `{"settings": {"targetUrl": "...", "openType": "LONG", "mode": "OPEN/CLOSE"}}`
-  - SHORT OPEN/CLOSE: `{"settings": {"targetUrl": "...", "openType": "SHORT", "mode": "OPEN/CLOSE"}}`
 - **Новые переменные окружения**:
   - SIGNAL_WEBHOOK_URL - URL для отправки сигналов (https://traci-unflashy-questingly.ngrok-free.dev/trade/start)
   - SIGNAL_AUTH_TOKEN - токен авторизации

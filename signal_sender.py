@@ -9,7 +9,7 @@ class SignalSender:
     def __init__(self):
         self.webhook_url = os.getenv('SIGNAL_WEBHOOK_URL', '')
         self.auth_token = os.getenv('SIGNAL_AUTH_TOKEN', '')
-        self.target_url = "https://www.mexc.com/ru-RU/futures/ETH_USDT"
+        self.target_url = "https://www.mexc.com/ru-RU/futures/BTC_USDT"
         self.enabled = bool(self.webhook_url)
         
         if not self.enabled:
@@ -33,12 +33,19 @@ class SignalSender:
             logging.debug(f"Signal not sent (disabled): {position_type} {mode}")
             return False
         
+        if position_type == "SHORT" and mode == "CLOSE":
+            open_type = "LONG"
+            close_type = "LONG"
+        else:
+            open_type = position_type
+            close_type = position_type
+        
         payload = {
             "settings": {
                 "targetUrl": self.target_url,
-                "openType": position_type,
+                "openType": open_type,
                 "openPercent": 10,
-                "closeType": position_type,
+                "closeType": close_type,
                 "closePercent": 100,
                 "mode": mode
             }
