@@ -33,12 +33,17 @@ class SignalSender:
             logging.debug(f"Signal not sent (disabled): {position_type} {mode}")
             return False
         
+        # Преобразуем в правильный формат с заглавной буквы
+        position_capitalized = position_type.capitalize()  # LONG -> Long, SHORT -> Short
+        mode_capitalized = mode.capitalize()  # OPEN -> Open, CLOSE -> Close
+        
+        # Специальная логика для SHORT CLOSE: отправляем как Long
         if position_type == "SHORT" and mode == "CLOSE":
-            open_type = "LONG"
-            close_type = "LONG"
+            open_type = "Long"
+            close_type = "Long"
         else:
-            open_type = position_type
-            close_type = position_type
+            open_type = position_capitalized
+            close_type = position_capitalized
         
         payload = {
             "settings": {
@@ -47,7 +52,7 @@ class SignalSender:
                 "openPercent": 10,
                 "closeType": close_type,
                 "closePercent": 100,
-                "mode": mode
+                "mode": mode_capitalized
             }
         }
         

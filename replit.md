@@ -4,13 +4,13 @@ This is a cryptocurrency trading bot application that implements an automated tr
 
 # Recent Changes
 
-## October 23, 2025 - Обновление формата сигналов и полная миграция на BTC
-- **Формат сигналов обновлен**: Добавлены поля openPercent и closePercent в JSON payload
-  - LONG OPEN: `{"settings": {"targetUrl": "BTC_USDT", "openType": "LONG", "openPercent": 10, "closeType": "LONG", "closePercent": 100, "mode": "OPEN"}}`
-  - LONG CLOSE: `{"settings": {"targetUrl": "BTC_USDT", "openType": "LONG", "openPercent": 10, "closeType": "LONG", "closePercent": 100, "mode": "CLOSE"}}`
-  - SHORT OPEN: `{"settings": {"targetUrl": "BTC_USDT", "openType": "SHORT", "openPercent": 10, "closeType": "SHORT", "closePercent": 100, "mode": "OPEN"}}`
-  - SHORT CLOSE: `{"settings": {"targetUrl": "BTC_USDT", "openType": "LONG", "openPercent": 10, "closeType": "LONG", "closePercent": 100, "mode": "CLOSE"}}`
-- **Торговый инструмент**: Полная миграция с ETH/USDT на BTC/USDT
+## October 24, 2025 - Обновление формата сигналов MEXC
+- **Формат сигналов обновлен**: Изменен формат на капитализированные значения и полный URL MEXC
+  - LONG OPEN: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Long", "openPercent": 10, "closeType": "Long", "closePercent": 100, "mode": "Open"}}`
+  - LONG CLOSE: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Long", "openPercent": 10, "closeType": "Long", "closePercent": 100, "mode": "Close"}}`
+  - SHORT OPEN: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Short", "openPercent": 10, "closeType": "Short", "closePercent": 100, "mode": "Open"}}`
+  - SHORT CLOSE: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Long", "openPercent": 10, "closeType": "Long", "closePercent": 100, "mode": "Close"}}`
+- **Торговый инструмент**: Полная миграция с ETH/USDT на BTC/USDT для MEXC
 - **Изменения во всех компонентах**:
   - SYMBOL в trading_bot.py: "BTC/USDT"
   - Начальная цена симулятора: 60000 (вместо 3000)
