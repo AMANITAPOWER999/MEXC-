@@ -2,14 +2,164 @@ class TradingDashboard {
     constructor() {
         this.lastUpdateTime = null;
         this.isUpdating = false;
+        this.priceChart = null;
         
         this.bindEvents();
+        this.initChart();
         this.startDataUpdates();
         
         // Initial load
         this.updateDashboard();
+        this.updateChart();
     }
 
+    initChart() {
+        const ctx = document.getElementById('price-chart').getContext('2d');
+        
+        this.priceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'BTC Price',
+                    data: [],
+                    borderColor: '#ffc107',
+                    backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.1,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: {
+                            color: '#fff'
+                        }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: '#ffc107',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: '#999',
+                            maxRotation: 0,
+                            autoSkip: true,
+                            maxTicksLimit: 12
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    y: {
+                        ticks: {
+                            color: '#999'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    axis: 'x',
+                    intersect: false
+                }
+            }
+        });
+    }
+
+    async updateChart() {
+        try {
+            const response = await fetch('/api/chart_data');
+            if (!response.ok) {
+                console.error('Chart data fetch failed');
+                return;
+            }
+            
+            const data = await response.json();
+            
+            if (data.candles && data.candles.length > 0) {
+                const labels = data.candles.map(c => c.time);
+                const prices = data.candles.map(c => c.close);
+                
+                this.priceChart.data.labels = labels;
+                this.priceChart.data.datasets[0].data = prices;
+                
+                // Add entry/exit markers - match by time string (HH:MM)
+                const entryPoints = [];
+                const exitPoints = [];
+                
+                data.markers.forEach(marker => {
+                    // Find candle index by matching time string
+                    const index = labels.indexOf(marker.time);
+                    if (index !== -1) {
+                        if (marker.type === 'entry') {
+                            entryPoints.push({
+                                x: index,
+                                y: marker.price,
+                                side: marker.side,
+                                current: marker.current || false
+                            });
+                        } else if (marker.type === 'exit') {
+                            exitPoints.push({
+                                x: index,
+                                y: marker.price,
+                                side: marker.side
+                            });
+                        }
+                    }
+                });
+                
+                // Add entry markers dataset
+                this.priceChart.data.datasets[1] = {
+                    label: 'Entry Points',
+                    data: entryPoints.map(p => ({x: p.x, y: p.y})),
+                    pointRadius: entryPoints.map(p => p.current ? 8 : 6),
+                    pointBackgroundColor: entryPoints.map(p => p.side === 'long' ? '#28a745' : '#dc3545'),
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    showLine: false,
+                    pointStyle: 'triangle'
+                };
+                
+                // Add exit markers dataset
+                this.priceChart.data.datasets[2] = {
+                    label: 'Exit Points',
+                    data: exitPoints.map(p => ({x: p.x, y: p.y})),
+                    pointRadius: 6,
+                    pointBackgroundColor: exitPoints.map(p => p.side === 'long' ? '#20c997' : '#e83e8c'),
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    showLine: false,
+                    pointStyle: 'circle'
+                };
+                
+                this.priceChart.update('none');
+            } else {
+                // Clear chart if no data
+                this.priceChart.data.labels = [];
+                this.priceChart.data.datasets[0].data = [];
+                // Remove marker datasets by resizing array
+                this.priceChart.data.datasets.length = 1;
+                this.priceChart.update('none');
+            }
+        } catch (error) {
+            console.error('Update chart error:', error);
+        }
+    }
 
     bindEvents() {
         // Bot control buttons
@@ -25,9 +175,12 @@ class TradingDashboard {
             this.closePosition();
         });
 
+        document.getElementById('delete-trade').addEventListener('click', () => {
+            this.deleteLastTrade();
+        });
 
-        document.getElementById('debug-sar').addEventListener('click', () => {
-            this.toggleDebugInfo();
+        document.getElementById('reset-balance').addEventListener('click', () => {
+            this.resetBalance();
         });
     }
 
@@ -43,12 +196,12 @@ class TradingDashboard {
             const data = await response.json();
             
             if (response.ok) {
-                this.showNotification('success', data.message);
+                this.showNotification('success', data.message || 'Bot started successfully');
             } else {
-                this.showNotification('error', data.error);
+                this.showNotification('error', data.error || 'Failed to start bot');
             }
         } catch (error) {
-            this.showNotification('error', 'Ошибка связи с сервером');
+            this.showNotification('error', 'Server connection error');
             console.error('Start bot error:', error);
         }
     }
@@ -65,18 +218,18 @@ class TradingDashboard {
             const data = await response.json();
             
             if (response.ok) {
-                this.showNotification('success', data.message);
+                this.showNotification('success', data.message || 'Bot stopped successfully');
             } else {
-                this.showNotification('error', data.error);
+                this.showNotification('error', data.error || 'Failed to stop bot');
             }
         } catch (error) {
-            this.showNotification('error', 'Ошибка связи с сервером');
+            this.showNotification('error', 'Server connection error');
             console.error('Stop bot error:', error);
         }
     }
 
     async closePosition() {
-        if (!confirm('Вы уверены, что хотите закрыть текущую позицию?')) {
+        if (!confirm('Are you sure you want to close the current position?')) {
             return;
         }
 
@@ -91,13 +244,69 @@ class TradingDashboard {
             const data = await response.json();
             
             if (response.ok) {
-                this.showNotification('success', data.message);
+                this.showNotification('success', data.message || 'Position closed successfully');
             } else {
-                this.showNotification('error', data.error);
+                this.showNotification('error', data.error || 'Failed to close position');
             }
         } catch (error) {
-            this.showNotification('error', 'Ошибка связи с сервером');
+            this.showNotification('error', 'Server connection error');
             console.error('Close position error:', error);
+        }
+    }
+
+    async deleteLastTrade() {
+        if (!confirm('Are you sure you want to delete the last trade from history?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/delete_last_trade', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            
+            if (response.ok) {
+                this.showNotification('success', 'Last trade deleted successfully');
+                this.updateDashboard();
+                this.updateChart();
+            } else {
+                this.showNotification('error', data.error || 'Failed to delete trade');
+            }
+        } catch (error) {
+            this.showNotification('error', 'Server connection error');
+            console.error('Delete trade error:', error);
+        }
+    }
+
+    async resetBalance() {
+        if (!confirm('Are you sure you want to reset balance to $100? This will clear all trades and positions.')) {
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/reset_balance', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            
+            if (response.ok) {
+                this.showNotification('success', 'Balance reset to $100 successfully');
+                this.updateDashboard();
+                this.updateChart();
+            } else {
+                this.showNotification('error', data.error || 'Failed to reset balance');
+            }
+        } catch (error) {
+            this.showNotification('error', 'Server connection error');
+            console.error('Reset balance error:', error);
         }
     }
 
@@ -132,7 +341,7 @@ class TradingDashboard {
             
         } catch (error) {
             console.error('Update dashboard error:', error);
-            this.showNotification('error', 'Ошибка обновления данных');
+            this.showNotification('error', 'Failed to update data');
         } finally {
             this.isUpdating = false;
         }
@@ -141,17 +350,14 @@ class TradingDashboard {
     updateBasicInfo(data) {
         // Bot status
         const botStatus = document.getElementById('bot-status');
-        const paperMode = document.getElementById('paper-mode');
         
         if (data.bot_running) {
-            botStatus.textContent = 'РАБОТАЕТ';
+            botStatus.textContent = 'RUNNING';
             botStatus.className = 'badge bg-success pulse';
         } else {
-            botStatus.textContent = 'ОСТАНОВЛЕН';
+            botStatus.textContent = 'STOPPED';
             botStatus.className = 'badge bg-danger';
         }
-        
-        paperMode.style.display = data.paper_mode ? 'inline' : 'none';
         
         // Balance and price
         document.getElementById('balance').textContent = `$${data.balance.toFixed(2)}`;
@@ -164,7 +370,7 @@ class TradingDashboard {
             positionStatus.textContent = `${data.position.side.toUpperCase()}`;
             positionStatus.className = data.position.side === 'long' ? 'text-profit' : 'text-loss';
         } else {
-            positionStatus.textContent = 'Нет позиции';
+            positionStatus.textContent = 'No Position';
             positionStatus.className = 'text-muted';
         }
     }
@@ -185,7 +391,7 @@ class TradingDashboard {
             if (direction) {
                 // Update badge text and styling
                 if (element) {
-                    element.textContent = direction === 'long' ? '🟢 ЛОНГ' : '🔴 ШОРТ';
+                    element.textContent = direction === 'long' ? '🟢 LONG' : '🔴 SHORT';
                     element.className = direction === 'long' ? 'badge sar-badge bg-success' : 'badge sar-badge bg-danger';
                 }
                 
@@ -216,13 +422,13 @@ class TradingDashboard {
         // Update signal status
         const signalStatus = document.getElementById('signal-status');
         if (allSame && commonDirection) {
-            const signalText = commonDirection === 'long' ? '🚀 СИГНАЛ: ЛОНГ' : '📉 СИГНАЛ: ШОРТ';
+            const signalText = commonDirection === 'long' ? '🚀 SIGNAL: LONG' : '📉 SIGNAL: SHORT';
             signalStatus.textContent = signalText;
             signalStatus.className = commonDirection === 'long' ? 
                 'badge signal-badge bg-success glow-success' : 
                 'badge signal-badge bg-danger glow-danger';
         } else {
-            signalStatus.textContent = '⏸️ НЕТ СИГНАЛА';
+            signalStatus.textContent = '⏸️ NO SIGNAL';
             signalStatus.className = 'badge signal-badge bg-secondary';
         }
     }
@@ -276,7 +482,7 @@ class TradingDashboard {
             container.innerHTML = `
                 <div class="text-center text-muted py-4">
                     <i class="fas fa-clock fa-2x mb-3"></i>
-                    <p>Нет завершенных сделок</p>
+                    <p>No completed trades</p>
                 </div>
             `;
             return;
@@ -303,7 +509,7 @@ class TradingDashboard {
                     </div>
                     <div class="mt-2">
                         <small class="text-muted">
-                            Вход: $${trade.entry_price.toFixed(2)} → Выход: $${trade.exit_price.toFixed(2)}
+                            Entry: $${trade.entry_price.toFixed(2)} → Exit: $${trade.exit_price.toFixed(2)}
                         </small>
                     </div>
                 </div>
@@ -336,72 +542,16 @@ class TradingDashboard {
         }, 5000);
     }
 
-    async toggleDebugInfo() {
-        const debugDiv = document.getElementById('debug-info');
-        const debugContent = document.getElementById('debug-content');
-        
-        if (debugDiv.classList.contains('d-none')) {
-            // Показать debug info
-            debugDiv.classList.remove('d-none');
-            await this.loadDebugInfo();
-        } else {
-            // Скрыть debug info
-            debugDiv.classList.add('d-none');
-        }
-    }
-
-    async loadDebugInfo() {
-        const debugContent = document.getElementById('debug-content');
-        
-        try {
-            debugContent.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading debug data...';
-            
-            const response = await fetch('/api/debug_sar');
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-            
-            const data = await response.json();
-            
-            let html = `<div class="text-warning mb-2">Время: ${new Date(data.timestamp).toLocaleTimeString()}</div>`;
-            html += `<div class="text-info mb-2">Текущая цена: $${data.current_price}</div><hr>`;
-            
-            ['15m', '5m', '1m'].forEach(tf => {
-                const sarData = data.sar_data[tf];
-                if (sarData && !sarData.error) {
-                    const directionColor = sarData.direction === 'long' ? 'text-success' : 'text-danger';
-                    const directionText = sarData.direction === 'long' ? '🟢 LONG' : '🔴 SHORT';
-                    
-                    html += `<div class="mb-3">`;
-                    html += `<div class="fw-bold text-primary">${tf.toUpperCase()} SAR:</div>`;
-                    html += `<div class="${directionColor}">${directionText}</div>`;
-                    html += `<div>Close: $${sarData.last_close}</div>`;
-                    html += `<div>PSAR: $${sarData.last_psar}</div>`;
-                    html += `<div>Diff: ${sarData.close_vs_psar > 0 ? '+' : ''}${sarData.close_vs_psar}</div>`;
-                    
-                    if (sarData.last_candles && sarData.last_candles.length > 0) {
-                        const lastCandle = sarData.last_candles[sarData.last_candles.length - 1];
-                        html += `<div class="text-muted small">Последняя свеча: ${lastCandle.time} OHLC(${lastCandle.open}/${lastCandle.high}/${lastCandle.low}/${lastCandle.close})</div>`;
-                    }
-                    html += `</div>`;
-                } else {
-                    html += `<div class="mb-3"><div class="fw-bold text-danger">${tf.toUpperCase()}: ${sarData?.error || 'No data'}</div></div>`;
-                }
-            });
-            
-            debugContent.innerHTML = html;
-        } catch (error) {
-            debugContent.innerHTML = `<div class="text-danger">Ошибка загрузки debug данных: ${error.message}</div>`;
-            console.error('Debug info error:', error);
-        }
-    }
-
     startDataUpdates() {
         // Update dashboard every 3 seconds
         setInterval(() => {
             this.updateDashboard();
         }, 3000);
         
+        // Update chart every 10 seconds
+        setInterval(() => {
+            this.updateChart();
+        }, 10000);
     }
 }
 

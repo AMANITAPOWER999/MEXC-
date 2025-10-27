@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>goldantilopabtc500 — OKX Trading Dashboard</title>
+    <title>goldantilopabtc500 — MEXC Trading Dashboard</title>
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -26,25 +26,27 @@
                                 <h2 class="text-primary mb-0">
                                     <i class="fas fa-chart-line"></i> goldantilopabtc500
                                 </h2>
-                                <p class="text-muted mb-0">OKX BTC/USDT x500 SAR Strategy</p>
+                                <p class="text-muted mb-0">MEXC BTC/USDT x500 SAR Strategy</p>
                             </div>
                             <div class="col-md-6 text-end">
                                 <div class="bot-status">
-                                    <span id="bot-status" class="badge bg-danger">ОСТАНОВЛЕН</span>
-                                    <span id="paper-mode" class="badge bg-warning ms-2">БУМАЖНАЯ ТОРГОВЛЯ</span>
+                                    <span id="bot-status" class="badge bg-danger">STOPPED</span>
                                 </div>
                                 <div class="mt-2">
                                     <button id="start-bot" class="btn btn-success btn-sm me-2">
-                                        <i class="fas fa-play"></i> Запустить
+                                        <i class="fas fa-play"></i> Start Bot
                                     </button>
                                     <button id="stop-bot" class="btn btn-danger btn-sm me-2">
-                                        <i class="fas fa-stop"></i> Остановить
+                                        <i class="fas fa-stop"></i> Stop Bot
                                     </button>
                                     <button id="close-position" class="btn btn-warning btn-sm me-2">
-                                        <i class="fas fa-times"></i> Закрыть позицию
+                                        <i class="fas fa-times"></i> Close Position
                                     </button>
-                                    <button id="debug-sar" class="btn btn-secondary btn-sm">
-                                        <i class="fas fa-bug"></i> DEBUG SAR
+                                    <button id="delete-trade" class="btn btn-secondary btn-sm me-2">
+                                        <i class="fas fa-trash"></i> Delete Last Trade
+                                    </button>
+                                    <button id="reset-balance" class="btn btn-info btn-sm">
+                                        <i class="fas fa-redo"></i> Reset Balance
                                     </button>
                                 </div>
                             </div>
@@ -63,7 +65,7 @@
                     <div class="col-md-3">
                         <div class="card bg-dark border-success">
                             <div class="card-body text-center">
-                                <h5 class="text-success">Баланс</h5>
+                                <h5 class="text-success">Balance</h5>
                                 <h3 id="balance" class="text-light">$0.00</h3>
                             </div>
                         </div>
@@ -71,7 +73,7 @@
                     <div class="col-md-3">
                         <div class="card bg-dark border-info">
                             <div class="card-body text-center">
-                                <h5 class="text-info">Доступно</h5>
+                                <h5 class="text-info">Available</h5>
                                 <h3 id="available" class="text-light">$0.00</h3>
                             </div>
                         </div>
@@ -79,7 +81,7 @@
                     <div class="col-md-3">
                         <div class="card bg-dark border-warning">
                             <div class="card-body text-center">
-                                <h5 class="text-warning">Цена BTC</h5>
+                                <h5 class="text-warning">BTC Price</h5>
                                 <h3 id="current-price" class="text-light">$0.00</h3>
                             </div>
                         </div>
@@ -87,8 +89,22 @@
                     <div class="col-md-3">
                         <div class="card bg-dark border-primary">
                             <div class="card-body text-center">
-                                <h5 class="text-primary">Статус</h5>
-                                <h3 id="position-status" class="text-light">Нет позиции</h3>
+                                <h5 class="text-primary">Status</h5>
+                                <h3 id="position-status" class="text-light">No Position</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price Chart -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card bg-dark border-primary">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-chart-area"></i> BTC/USDT 1m Chart</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="price-chart" height="80"></canvas>
                             </div>
                         </div>
                     </div>
@@ -99,33 +115,33 @@
                     <div class="col-12">
                         <div class="card bg-dark border-primary">
                             <div class="card-header">
-                                <h5 class="mb-0"><i class="fas fa-crosshairs"></i> Текущая позиция</h5>
+                                <h5 class="mb-0"><i class="fas fa-crosshairs"></i> Current Position</h5>
                             </div>
                             <div class="card-body">
                                 <div id="no-position" class="text-center text-muted py-4">
                                     <i class="fas fa-circle-notch fa-3x mb-3"></i>
-                                    <p>Нет открытой позиции</p>
+                                    <p>No open position</p>
                                 </div>
                                 <div id="current-position" class="d-none">
                                     <div class="row">
                                         <div class="col-md-2">
-                                            <strong>Сторона:</strong>
+                                            <strong>Side:</strong>
                                             <span id="pos-side" class="badge"></span>
                                         </div>
                                         <div class="col-md-2">
-                                            <strong>Вход:</strong>
+                                            <strong>Entry:</strong>
                                             <span id="pos-entry" class="text-light"></span>
                                         </div>
                                         <div class="col-md-2">
-                                            <strong>Размер:</strong>
+                                            <strong>Size:</strong>
                                             <span id="pos-size" class="text-light"></span>
                                         </div>
                                         <div class="col-md-2">
-                                            <strong>Ноционал:</strong>
+                                            <strong>Notional:</strong>
                                             <span id="pos-notional" class="text-light"></span>
                                         </div>
                                         <div class="col-md-2">
-                                            <strong>Время:</strong>
+                                            <strong>Time:</strong>
                                             <span id="pos-time" class="text-light"></span>
                                         </div>
                                         <div class="col-md-2">
@@ -143,45 +159,37 @@
 
             <!-- Right Column -->
             <div class="col-xl-4">
-                <!-- PSAR Directions -->
+                <!-- SAR Directions / Trade Entry Signal -->
                 <div class="row mb-4">
                     <div class="col-12">
                         <div class="card bg-dark border-primary">
                             <div class="card-header">
-                                <h5 class="mb-0"><i class="fas fa-compass"></i> SAR Направления</h5>
+                                <h5 class="mb-0"><i class="fas fa-signal"></i> Trade Entry Signal</h5>
                             </div>
                             <div class="card-body">
                                 <div class="sar-indicator mb-3" id="sar-1m-container">
                                     <div class="d-flex justify-content-between align-items-center">
-                                        <span class="fw-bold"><i class="fas fa-clock me-2"></i>1 минута:</span>
+                                        <span class="fw-bold"><i class="fas fa-layer-group me-2"></i>Level 1:</span>
                                         <span id="sar-1m" class="badge sar-badge">N/A</span>
                                     </div>
                                 </div>
                                 <div class="sar-indicator mb-3" id="sar-5m-container">
                                     <div class="d-flex justify-content-between align-items-center">
-                                        <span class="fw-bold"><i class="fas fa-clock me-2"></i>5 минут:</span>
+                                        <span class="fw-bold"><i class="fas fa-layer-group me-2"></i>Level 2:</span>
                                         <span id="sar-5m" class="badge sar-badge">N/A</span>
                                     </div>
                                 </div>
                                 <div class="sar-indicator" id="sar-15m-container">
                                     <div class="d-flex justify-content-between align-items-center">
-                                        <span class="fw-bold"><i class="fas fa-clock me-2"></i>15 минут:</span>
+                                        <span class="fw-bold"><i class="fas fa-layer-group me-2"></i>Level 3:</span>
                                         <span id="sar-15m" class="badge sar-badge">N/A</span>
                                     </div>
                                 </div>
                                 <hr>
                                 <div class="text-center">
-                                        <div id="signal-status" class="badge bg-secondary signal-badge">НЕТ СИГНАЛА</div>
+                                    <div id="signal-status" class="badge bg-secondary signal-badge">NO SIGNAL</div>
                                     <div class="mt-3">
-                                        <small class="text-muted">Симулированный режим активен</small>
-                                    </div>
-                                </div>
-                                <div id="debug-info" class="mt-3 d-none">
-                                    <div class="debug-container p-3 bg-dark border rounded">
-                                        <h6 class="text-warning mb-3"><i class="fas fa-bug"></i> SAR DEBUG</h6>
-                                        <div id="debug-content" class="small text-monospace">
-                                            Loading debug info...
-                                        </div>
+                                        <small class="text-muted">Paper trading mode active</small>
                                     </div>
                                 </div>
                             </div>
@@ -194,13 +202,13 @@
                     <div class="col-12">
                         <div class="card bg-dark border-primary">
                             <div class="card-header">
-                                <h5 class="mb-0"><i class="fas fa-history"></i> История сделок</h5>
+                                <h5 class="mb-0"><i class="fas fa-history"></i> Trade History</h5>
                             </div>
                             <div class="card-body p-0">
                                 <div id="trades-container" style="max-height: 400px; overflow-y: auto;">
                                     <div class="text-center text-muted py-4">
                                         <i class="fas fa-clock fa-2x mb-3"></i>
-                                        <p>Нет завершенных сделок</p>
+                                        <p>No completed trades</p>
                                     </div>
                                 </div>
                             </div>

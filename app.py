@@ -246,6 +246,127 @@ def api_get_global_state():
         'current_price': bot_instance.get_current_price() if bot_instance else 3000.0
     })
 
+@app.route('/api/chart_data')
+def api_chart_data():
+    """Get 1m chart data with entry/exit markers"""
+    try:
+        # Return empty data if bot not running
+        if not bot_instance:
+            return jsonify({
+                'candles': [],
+                'markers': []
+            })
+        
+        # Get last 60 candles (1 hour of 1m data)
+        df = bot_instance.fetch_ohlcv_tf('1m', limit=60)
+        
+        if df is None or len(df) == 0:
+            return jsonify({
+                'candles': [],
+                'markers': []
+            })
+        
+        # Prepare candle data
+        candles = []
+        for _, row in df.iterrows():
+            candles.append({
+                'time': row['datetime'].strftime('%H:%M'),
+                'open': float(row['open']),
+                'high': float(row['high']),
+                'low': float(row['low']),
+                'close': float(row['close'])
+            })
+        
+        # Get trade markers (entry/exit points)
+        # Match by time string (HH:MM) instead of exact timestamp
+        markers = []
+        recent_trades = state.get('trades', [])[-10:]  # Last 10 trades
+        
+        for trade in recent_trades:
+            entry_time = datetime.fromisoformat(trade['entry_time'])
+            exit_time = datetime.fromisoformat(trade['exit_time']) if trade.get('exit_time') else None
+            
+            # Entry marker - use time string for matching
+            markers.append({
+                'time': entry_time.strftime('%H:%M'),
+                'price': trade['entry_price'],
+                'type': 'entry',
+                'side': trade['side']
+            })
+            
+            # Exit marker
+            if exit_time:
+                markers.append({
+                    'time': exit_time.strftime('%H:%M'),
+                    'price': trade['exit_price'],
+                    'type': 'exit',
+                    'side': trade['side']
+                })
+        
+        # Current position marker
+        if state.get('in_position') and state.get('position'):
+            pos = state['position']
+            entry_time = datetime.fromisoformat(pos['entry_time'])
+            markers.append({
+                'time': entry_time.strftime('%H:%M'),
+                'price': pos['entry_price'],
+                'type': 'entry',
+                'side': pos['side'],
+                'current': True
+            })
+        
+        return jsonify({
+            'candles': candles,
+            'markers': markers
+        })
+    except Exception as e:
+        logging.error(f"Chart data error: {e}")
+        return jsonify({
+            'candles': [],
+            'markers': []
+        })
+
+@app.route('/api/delete_last_trade', methods=['POST'])
+def api_delete_last_trade():
+    """Delete the last trade from history"""
+    try:
+        trades = state.get('trades', [])
+        if len(trades) == 0:
+            return jsonify({'error': 'No trades to delete'}), 400
+        
+        deleted_trade = trades.pop()
+        state['trades'] = trades
+        
+        # Save state
+        if bot_instance:
+            bot_instance.save_state_to_file()
+        
+        logging.info(f"Deleted last trade: {deleted_trade}")
+        return jsonify({'message': 'Last trade deleted successfully', 'deleted_trade': deleted_trade})
+    except Exception as e:
+        logging.error(f"Delete trade error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/reset_balance', methods=['POST'])
+def api_reset_balance():
+    """Reset balance to $100"""
+    try:
+        state['balance'] = 100.0
+        state['available'] = 100.0
+        state['in_position'] = False
+        state['position'] = None
+        state['trades'] = []
+        
+        # Save state
+        if bot_instance:
+            bot_instance.save_state_to_file()
+        
+        logging.info("Balance reset to $100")
+        return jsonify({'message': 'Balance reset to $100 successfully', 'balance': 100.0})
+    except Exception as e:
+        logging.error(f"Reset balance error: {e}")
+        return jsonify({'error': str(e)}), 500
+
 @app.route('/webhook/telegram', methods=['POST'])
 def telegram_webhook():
     """Webhook для Telegram бота"""
