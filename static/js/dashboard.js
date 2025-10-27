@@ -43,6 +43,8 @@ class TradingDashboard {
                 datasets: [{
                     label: 'BTC/USDT',
                     data: [],
+                    barPercentage: 1.0,
+                    categoryPercentage: 0.95,
                     color: {
                         up: '#0ecb81',
                         down: '#f6465d',
@@ -126,6 +128,8 @@ class TradingDashboard {
                     },
                     y: {
                         position: 'right',
+                        beginAtZero: false,
+                        grace: '2%',
                         ticks: {
                             color: '#8d8d8d',
                             font: {
@@ -232,6 +236,8 @@ class TradingDashboard {
                     },
                     y: {
                         position: 'right',
+                        beginAtZero: false,
+                        grace: '2%',
                         ticks: {
                             color: '#8d8d8d',
                             font: {

@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from flask import Flask, render_template, jsonify, request, session, redirect, url_for
 import threading
 from datetime import datetime
+import pandas as pd
 from trading_bot import TradingBot, state
 from telegram_notifications import TelegramNotifier
 
@@ -218,7 +219,7 @@ def api_debug_sar():
                     'close_vs_psar': f"{(last_close - last_psar):.2f}",
                     'last_candles': [
                         {
-                            'time': row['datetime'].strftime('%H:%M'),
+                            'time': pd.to_datetime(row['datetime']).strftime('%H:%M'),
                             'open': f"{row['open']:.2f}",
                             'high': f"{row['high']:.2f}",
                             'low': f"{row['low']:.2f}",
@@ -270,7 +271,7 @@ def api_chart_data():
         candles = []
         for _, row in df.iterrows():
             candles.append({
-                'time': row['datetime'].strftime('%H:%M'),
+                'time': pd.to_datetime(row['datetime']).strftime('%H:%M'),
                 'open': float(row['open']),
                 'high': float(row['high']),
                 'low': float(row['low']),

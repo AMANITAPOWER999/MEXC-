@@ -4,6 +4,12 @@ This is a cryptocurrency trading bot application that implements an automated tr
 
 # Recent Changes
 
+## October 27, 2025 - Chart optimizations: Y-axis auto-scaling and wider candlesticks
+- **Y-axis auto-scaling**: Implemented automatic vertical scale adjustment (grace: 2%) to fit candle min/max prices
+- **Wider candlesticks**: Increased barPercentage (1.0) and categoryPercentage (0.95) for better visibility
+- **LSP fixes**: Added pandas import to app.py, fixed datetime.strftime() errors
+- **Visual improvement**: Candlesticks now clearly visible as separate entities, not compressed into flat line
+
 ## October 27, 2025 - Dashboard improvements and password protection
 - **Project renamed**: goldantilopabtc500 → goldantelopebtcx500
 - **Dashboard subtitle**: Removed "SAR Strategy", now just "MEXC BTC/USDT x500"
