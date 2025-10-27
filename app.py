@@ -257,8 +257,8 @@ def api_chart_data():
                 'markers': []
             })
         
-        # Get last 60 candles (1 hour of 1m data)
-        df = bot_instance.fetch_ohlcv_tf('1m', limit=60)
+        # Get last 120 candles (2 hours of 1m data) - bigger scale
+        df = bot_instance.fetch_ohlcv_tf('1m', limit=120)
         
         if df is None or len(df) == 0:
             return jsonify({
@@ -280,40 +280,46 @@ def api_chart_data():
         # Get trade markers (entry/exit points)
         # Match by time string (HH:MM) instead of exact timestamp
         markers = []
-        recent_trades = state.get('trades', [])[-10:]  # Last 10 trades
+        recent_trades = state.get('trades', [])[-20:]  # Last 20 trades
         
         for trade in recent_trades:
-            entry_time = datetime.fromisoformat(trade['entry_time'])
-            exit_time = datetime.fromisoformat(trade['exit_time']) if trade.get('exit_time') else None
-            
-            # Entry marker - use time string for matching
-            markers.append({
-                'time': entry_time.strftime('%H:%M'),
-                'price': trade['entry_price'],
-                'type': 'entry',
-                'side': trade['side']
-            })
-            
-            # Exit marker
-            if exit_time:
+            # Try different field names for entry time
+            entry_time_str = trade.get('entry_time') or trade.get('time')
+            if entry_time_str:
+                entry_time = datetime.fromisoformat(entry_time_str)
+                
+                # Entry marker - use time string for matching
                 markers.append({
-                    'time': exit_time.strftime('%H:%M'),
-                    'price': trade['exit_price'],
-                    'type': 'exit',
-                    'side': trade['side']
+                    'time': entry_time.strftime('%H:%M'),
+                    'price': trade.get('entry_price', trade.get('price', 0)),
+                    'type': 'entry',
+                    'side': trade.get('side', 'long')
                 })
+                
+                # Exit marker
+                exit_time_str = trade.get('exit_time')
+                if exit_time_str:
+                    exit_time = datetime.fromisoformat(exit_time_str)
+                    markers.append({
+                        'time': exit_time.strftime('%H:%M'),
+                        'price': trade.get('exit_price', 0),
+                        'type': 'exit',
+                        'side': trade.get('side', 'long')
+                    })
         
         # Current position marker
         if state.get('in_position') and state.get('position'):
             pos = state['position']
-            entry_time = datetime.fromisoformat(pos['entry_time'])
-            markers.append({
-                'time': entry_time.strftime('%H:%M'),
-                'price': pos['entry_price'],
-                'type': 'entry',
-                'side': pos['side'],
-                'current': True
-            })
+            entry_time_str = pos.get('entry_time')
+            if entry_time_str:
+                entry_time = datetime.fromisoformat(entry_time_str)
+                markers.append({
+                    'time': entry_time.strftime('%H:%M'),
+                    'price': pos.get('entry_price', 0),
+                    'type': 'entry',
+                    'side': pos.get('side', 'long'),
+                    'current': True
+                })
         
         return jsonify({
             'candles': candles,
