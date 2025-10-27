@@ -84,25 +84,9 @@ class TelegramNotifier:
         pnl_emoji = "💚" if trade["pnl"] > 0 else "❤️"
         pnl_sign = "+" if trade["pnl"] > 0 else ""
         
-        # Определяем точную причину закрытия
-        close_reason = trade.get("close_reason", "unknown")
-        if close_reason == "random_time":
-            reason_text = "⏰ Random time (6-12 minutes)"
-            reason_emoji = "⏰"
-        elif close_reason == "stop_loss":
-            reason_text = "❌ Stop loss 40%"
-            reason_emoji = "❌"
-        elif close_reason == "sar_reversal":
-            reason_text = "🔄 SAR reversal"
-            reason_emoji = "🔄"
-        else:
-            reason_text = "🔄 SAR or time"
-            reason_emoji = "🔄"
-        
         message = f"""
 ✅ <b>POSITION CLOSED #{trade_number}</b>
 {side_emoji} <b>{side_text} BTC/USDT</b> (10.0% of bank)
-{reason_emoji} <b>Reason:</b> {reason_text}
 
 💰 <b>Entry Price:</b> ${trade["entry_price"]:.2f}
 💰 <b>Exit Price:</b> ${trade["exit_price"]:.2f}
