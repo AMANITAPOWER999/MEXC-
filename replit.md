@@ -23,6 +23,8 @@ This is a cryptocurrency trading bot application that implements an automated tr
   - Increased chart height (150px) for better visibility
   - No animations for performance and smooth real-time updates
   - Full candlestick anatomy: body (open-close), upper shadow (wick to high), lower shadow (wick to low)
+  - Time scale: X-axis uses proper time series with automatic time formatting (HH:mm)
+  - Data conversion: Time strings converted to timestamps for accurate temporal rendering
   - Console logging for library detection: shows "Candlestick library loaded successfully" or "Candlestick library not loaded, using bar chart fallback"
 - **Trade Entry Signal**: Renamed from "SAR Directions" with Level 1/2/3 labels (instead of 1m/5m/15m)
 - **Delete Last Trade**: Replaced DEBUG SAR button with delete functionality

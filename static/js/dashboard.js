@@ -102,7 +102,13 @@ class TradingDashboard {
                 },
                 scales: {
                     x: {
-                        offset: true,
+                        type: 'time',
+                        time: {
+                            unit: 'minute',
+                            displayFormats: {
+                                minute: 'HH:mm'
+                            }
+                        },
                         ticks: {
                             color: '#8d8d8d',
                             maxRotation: 0,
@@ -262,16 +268,23 @@ class TradingDashboard {
             
             if (data.candles && data.candles.length > 0) {
                 if (this.chartType === 'candlestick') {
-                    // Format data for candlestick chart
-                    const candleData = data.candles.map(c => ({
-                        x: c.time,
-                        o: c.open,
-                        h: c.high,
-                        l: c.low,
-                        c: c.close
-                    }));
+                    // Format data for candlestick chart - convert time strings to Date objects
+                    const today = new Date().toDateString();
+                    const candleData = data.candles.map(c => {
+                        // Create Date object from time string (e.g., "05:42")
+                        const dateTime = new Date(`${today} ${c.time}`);
+                        return {
+                            x: dateTime.getTime(),
+                            o: c.open,
+                            h: c.high,
+                            l: c.low,
+                            c: c.close
+                        };
+                    });
                     
-                    console.log(`Updating candlestick chart with ${candleData.length} candles`, candleData[0]);
+                    console.log(`Updating candlestick chart with ${candleData.length} candles`);
+                    console.log('First candle:', candleData[0]);
+                    console.log('Last candle:', candleData[candleData.length - 1]);
                     this.priceChart.data.datasets[0].data = candleData;
                 } else {
                     // Format data for bar chart (fallback) - use close price for bar height
@@ -298,18 +311,24 @@ class TradingDashboard {
                 // Add entry/exit markers
                 const entryPoints = [];
                 const exitPoints = [];
+                const today = new Date().toDateString();
                 
                 data.markers.forEach(marker => {
+                    // Convert time to timestamp for candlestick chart
+                    const markerX = this.chartType === 'candlestick' 
+                        ? new Date(`${today} ${marker.time}`).getTime()
+                        : marker.time;
+                    
                     if (marker.type === 'entry') {
                         entryPoints.push({
-                            x: marker.time,
+                            x: markerX,
                             y: marker.price,
                             side: marker.side,
                             current: marker.current || false
                         });
                     } else if (marker.type === 'exit') {
                         exitPoints.push({
-                            x: marker.time,
+                            x: markerX,
                             y: marker.price,
                             side: marker.side
                         });
