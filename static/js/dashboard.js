@@ -17,18 +17,15 @@ class TradingDashboard {
         const ctx = document.getElementById('price-chart').getContext('2d');
         
         this.priceChart = new Chart(ctx, {
-            type: 'line',
+            type: 'bar',
             data: {
                 labels: [],
                 datasets: [{
-                    label: 'BTC Price',
+                    label: 'BTC/USDT',
                     data: [],
-                    borderColor: '#ffc107',
-                    backgroundColor: 'rgba(255, 193, 7, 0.1)',
-                    borderWidth: 2,
-                    fill: true,
-                    tension: 0.1,
-                    pointRadius: 0
+                    backgroundColor: [],
+                    borderColor: [],
+                    borderWidth: 1
                 }]
             },
             options: {
@@ -48,7 +45,21 @@ class TradingDashboard {
                         titleColor: '#fff',
                         bodyColor: '#fff',
                         borderColor: '#ffc107',
-                        borderWidth: 1
+                        borderWidth: 1,
+                        callbacks: {
+                            label: function(context) {
+                                const candle = context.raw;
+                                if (candle && typeof candle === 'object') {
+                                    return [
+                                        `O: $${candle.o?.toFixed(2) || 'N/A'}`,
+                                        `H: $${candle.h?.toFixed(2) || 'N/A'}`,
+                                        `L: $${candle.l?.toFixed(2) || 'N/A'}`,
+                                        `C: $${candle.c?.toFixed(2) || 'N/A'}`
+                                    ];
+                                }
+                                return `Price: $${candle}`;
+                            }
+                        }
                     }
                 },
                 scales: {
@@ -60,6 +71,7 @@ class TradingDashboard {
                             maxTicksLimit: 12
                         },
                         grid: {
+                            display: true,
                             color: 'rgba(255, 255, 255, 0.1)'
                         }
                     },
@@ -68,6 +80,7 @@ class TradingDashboard {
                             color: '#999'
                         },
                         grid: {
+                            display: true,
                             color: 'rgba(255, 255, 255, 0.1)'
                         }
                     }
@@ -93,39 +106,54 @@ class TradingDashboard {
             
             if (data.candles && data.candles.length > 0) {
                 const labels = data.candles.map(c => c.time);
-                const prices = data.candles.map(c => c.close);
+                const candleData = [];
+                const colors = [];
+                const borderColors = [];
+                
+                // Create bar chart data with colors for up/down candles
+                data.candles.forEach(c => {
+                    const isUp = c.close >= c.open;
+                    candleData.push({
+                        o: c.open,
+                        h: c.high,
+                        l: c.low,
+                        c: c.close,
+                        y: [c.low, c.high]  // Bar from low to high
+                    });
+                    colors.push(isUp ? 'rgba(40, 167, 69, 0.8)' : 'rgba(220, 53, 69, 0.8)');  // Green up, Red down
+                    borderColors.push(isUp ? '#28a745' : '#dc3545');
+                });
                 
                 this.priceChart.data.labels = labels;
-                this.priceChart.data.datasets[0].data = prices;
+                this.priceChart.data.datasets[0].data = data.candles.map(c => c.close);
+                this.priceChart.data.datasets[0].backgroundColor = colors;
+                this.priceChart.data.datasets[0].borderColor = borderColors;
                 
-                // Add entry/exit markers - match by time string (HH:MM)
+                // Add entry/exit markers
                 const entryPoints = [];
                 const exitPoints = [];
                 
                 data.markers.forEach(marker => {
-                    // Find candle index by matching time string
-                    const index = labels.indexOf(marker.time);
-                    if (index !== -1) {
-                        if (marker.type === 'entry') {
-                            entryPoints.push({
-                                x: index,
-                                y: marker.price,
-                                side: marker.side,
-                                current: marker.current || false
-                            });
-                        } else if (marker.type === 'exit') {
-                            exitPoints.push({
-                                x: index,
-                                y: marker.price,
-                                side: marker.side
-                            });
-                        }
+                    if (marker.type === 'entry') {
+                        entryPoints.push({
+                            x: marker.time,
+                            y: marker.price,
+                            side: marker.side,
+                            current: marker.current || false
+                        });
+                    } else if (marker.type === 'exit') {
+                        exitPoints.push({
+                            x: marker.time,
+                            y: marker.price,
+                            side: marker.side
+                        });
                     }
                 });
                 
-                // Add entry markers dataset
+                // Add entry markers dataset - green for long, red for short
                 this.priceChart.data.datasets[1] = {
-                    label: 'Entry Points',
+                    type: 'scatter',
+                    label: 'Entry',
                     data: entryPoints.map(p => ({x: p.x, y: p.y})),
                     pointRadius: entryPoints.map(p => p.current ? 8 : 6),
                     pointBackgroundColor: entryPoints.map(p => p.side === 'long' ? '#28a745' : '#dc3545'),
@@ -135,12 +163,13 @@ class TradingDashboard {
                     pointStyle: 'triangle'
                 };
                 
-                // Add exit markers dataset
+                // Add exit markers dataset - green for long, red for short
                 this.priceChart.data.datasets[2] = {
-                    label: 'Exit Points',
+                    type: 'scatter',
+                    label: 'Exit',
                     data: exitPoints.map(p => ({x: p.x, y: p.y})),
                     pointRadius: 6,
-                    pointBackgroundColor: exitPoints.map(p => p.side === 'long' ? '#20c997' : '#e83e8c'),
+                    pointBackgroundColor: exitPoints.map(p => p.side === 'long' ? '#28a745' : '#dc3545'),
                     pointBorderColor: '#fff',
                     pointBorderWidth: 2,
                     showLine: false,
@@ -152,6 +181,8 @@ class TradingDashboard {
                 // Clear chart if no data
                 this.priceChart.data.labels = [];
                 this.priceChart.data.datasets[0].data = [];
+                this.priceChart.data.datasets[0].backgroundColor = [];
+                this.priceChart.data.datasets[0].borderColor = [];
                 // Remove marker datasets by resizing array
                 this.priceChart.data.datasets.length = 1;
                 this.priceChart.update('none');
