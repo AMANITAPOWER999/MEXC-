@@ -367,6 +367,27 @@ def api_reset_balance():
         logging.error(f"Reset balance error: {e}")
         return jsonify({'error': str(e)}), 500
 
+@app.route('/api/verify_password', methods=['POST'])
+def api_verify_password():
+    """Verify dashboard password"""
+    try:
+        data = request.get_json()
+        password = data.get('password', '')
+        
+        dashboard_password = os.getenv('DASHBOARD_PASSWORD', '')
+        
+        if not dashboard_password:
+            # If no password is set, allow access
+            return jsonify({'success': True})
+        
+        if password == dashboard_password:
+            return jsonify({'success': True})
+        else:
+            return jsonify({'success': False})
+    except Exception as e:
+        logging.error(f"Password verification error: {e}")
+        return jsonify({'success': False}), 500
+
 @app.route('/webhook/telegram', methods=['POST'])
 def telegram_webhook():
     """Webhook для Telegram бота"""

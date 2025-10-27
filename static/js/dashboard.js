@@ -162,25 +162,53 @@ class TradingDashboard {
     }
 
     bindEvents() {
-        // Bot control buttons
+        // Bot control buttons with password protection
         document.getElementById('start-bot').addEventListener('click', () => {
-            this.startBot();
+            this.withPasswordCheck(() => this.startBot());
         });
 
         document.getElementById('stop-bot').addEventListener('click', () => {
-            this.stopBot();
+            this.withPasswordCheck(() => this.stopBot());
         });
 
         document.getElementById('close-position').addEventListener('click', () => {
-            this.closePosition();
+            this.withPasswordCheck(() => this.closePosition());
         });
 
         document.getElementById('delete-trade').addEventListener('click', () => {
-            this.deleteLastTrade();
+            this.withPasswordCheck(() => this.deleteLastTrade());
         });
 
         document.getElementById('reset-balance').addEventListener('click', () => {
-            this.resetBalance();
+            this.withPasswordCheck(() => this.resetBalance());
+        });
+    }
+
+    withPasswordCheck(callback) {
+        const password = prompt('Enter dashboard password:');
+        if (password === null) {
+            return; // User cancelled
+        }
+        
+        // Verify password with server
+        fetch('/api/verify_password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ password: password })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                callback();
+            } else {
+                this.showNotification('error', 'Incorrect password');
+            }
+        })
+        .catch(error => {
+            this.showNotification('error', 'Password verification failed');
+            console.error('Password verification error:', error);
         });
     }
 

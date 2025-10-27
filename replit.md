@@ -4,6 +4,18 @@ This is a cryptocurrency trading bot application that implements an automated tr
 
 # Recent Changes
 
+## October 27, 2025 - Dashboard improvements and password protection
+- **Project renamed**: goldantilopabtc500 → goldantelopebtcx500
+- **Dashboard subtitle**: Removed "SAR Strategy", now just "MEXC BTC/USDT x500"
+- **Password protection**: All control buttons (Start Bot, Stop Bot, Close Position, Delete Last Trade, Reset Balance) now require DASHBOARD_PASSWORD
+- **UI cleanup**: Removed "Paper trading mode active" text from dashboard
+- **Telegram notifications**: Removed "Reason" field from position closed messages
+- **1-minute chart**: Added interactive BTC/USDT price chart with entry/exit markers
+- **Trade Entry Signal**: Renamed from "SAR Directions" with Level 1/2/3 labels (instead of 1m/5m/15m)
+- **Delete Last Trade**: Replaced DEBUG SAR button with delete functionality
+- **Reset Balance**: Changed from Paper Trading badge to interactive button (resets to $100)
+- **Full English translation**: Entire dashboard interface now in English
+
 ## October 24, 2025 - Обновление формата сигналов MEXC
 - **Формат сигналов обновлен**: Изменен формат на капитализированные значения и полный URL MEXC
   - LONG OPEN: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Long", "openPercent": 10, "closeType": "Long", "closePercent": 100, "mode": "Open"}}`
@@ -26,6 +38,8 @@ This is a cryptocurrency trading bot application that implements an automated tr
   - TELEGRAM_BOT_TOKEN - токен Telegram бота
   - TELEGRAM_CHAT_ID - ID чата для уведомлений
   - TELEGRAM_OWNER_ID - ID владельца бота
+  - DASHBOARD_PASSWORD - пароль для доступа к кнопкам управления (добавлено позже в October 27, 2025)
+  - SESSION_SECRET - ключ для Flask сессий
 - **Telegram уведомления**: Активированы уведомления о сделках в Telegram
 - **Файл конфигурации**: Добавлен .env для локального хранения секретов (в .gitignore)
 - **Изменение баланса**: Стартовый банк изменен с $1000 на $10
@@ -96,7 +110,8 @@ Preferred communication style: Simple, everyday language.
 ## Authentication & Security
 - **API Security**: Environment variable-based API key management for OKX exchange
 - **Session Management**: Flask secret key for basic session security
-- **No User Authentication**: Single-user application without login system
+- **Button Protection**: DASHBOARD_PASSWORD required for all control buttons (Start Bot, Stop Bot, Close Position, Delete Last Trade, Reset Balance)
+- **Password Verification**: Client-side prompts with server-side verification via /api/verify_password endpoint
 
 # External Dependencies
 
