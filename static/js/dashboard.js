@@ -342,7 +342,7 @@ class TradingDashboard {
         const pnlElement = document.getElementById('pos-pnl');
         if (pnlElement && currentPrice) {
             const entryPrice = parseFloat(position.entry_price);
-            const size = parseFloat(position.size);
+            const size = parseFloat(position.size_base);
             let pnl;
             
             if (position.side === 'long') {
