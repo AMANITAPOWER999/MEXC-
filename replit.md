@@ -11,9 +11,9 @@ This is a cryptocurrency trading bot application that implements an automated tr
 - **UI cleanup**: Removed "Paper trading mode active" text from dashboard
 - **Telegram notifications**: Removed "Reason" field from position closed messages
 - **Professional chart**: Interactive 1-minute BTC/USDT **Japanese candlestick** chart with MEXC-style design
-  - **True candlestick chart** using chartjs-chart-financial library (v0.2.0)
+  - **True candlestick chart** using chartjs-chart-financial library (v0.2.1 - Chart.js 4.4.1 compatible)
   - **Intelligent fallback**: Automatically switches to bar chart if candlestick library fails to load
-  - **Chart.js 4.4.0 compatibility**: Uses luxon adapter (v3.4.4) and chartjs-adapter-luxon (v1.3.1)
+  - **Chart.js 4.4.1 compatibility**: Uses luxon adapter (v3.4.4) and chartjs-adapter-luxon (v1.3.1)
   - Chart updates every 3 seconds (real-time updates)
   - 100 candles (100 minutes of data) as per technical specification
   - MEXC/Binance-style colors: bright green (#0ecb81) for bullish candles, red (#f6465d) for bearish candles

@@ -36,6 +36,7 @@ class TradingDashboard {
     }
 
     initCandlestickChart(ctx) {
+        console.log('Initializing candlestick chart...');
         this.priceChart = new Chart(ctx, {
             type: 'candlestick',
             data: {
@@ -144,6 +145,7 @@ class TradingDashboard {
     }
 
     initBarChart(ctx) {
+        console.log('Initializing bar chart fallback...');
         this.priceChart = new Chart(ctx, {
             type: 'bar',
             data: {
@@ -269,6 +271,7 @@ class TradingDashboard {
                         c: c.close
                     }));
                     
+                    console.log(`Updating candlestick chart with ${candleData.length} candles`, candleData[0]);
                     this.priceChart.data.datasets[0].data = candleData;
                 } else {
                     // Format data for bar chart (fallback) - use close price for bar height
