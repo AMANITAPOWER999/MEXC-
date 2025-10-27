@@ -287,13 +287,29 @@ body {
 }
 
 /* Override any dark text to white */
-h1, h2, h3, h4, h5, h6, p, span, div, td, th {
+h1, h2, h3, h4, h5, h6, p, td, th {
     color: #ffffff !important;
 }
 
 /* Keep colored text elements as they are */
-.text-success, .text-primary, .text-info, .text-warning, .text-danger {
-    color: inherit !important;
+.text-success {
+    color: #10b981 !important;
+}
+
+.text-danger {
+    color: #ef4444 !important;
+}
+
+.text-primary {
+    color: #3b82f6 !important;
+}
+
+.text-info {
+    color: #06b6d4 !important;
+}
+
+.text-warning {
+    color: #f59e0b !important;
 }
 
 .text-muted {
