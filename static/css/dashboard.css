@@ -287,7 +287,7 @@ body {
 }
 
 /* Override any dark text to white */
-h1, h2, h3, h4, h5, h6, p, td, th {
+h1, h2, h3, h4, h5, h6, p, td, th, strong {
     color: #ffffff !important;
 }
 
