@@ -340,10 +340,10 @@ class TradingDashboard {
                     type: 'scatter',
                     label: 'Entry',
                     data: entryPoints.map(p => ({x: p.x, y: p.y})),
-                    pointRadius: entryPoints.map(p => p.current ? 14 : 10),
+                    pointRadius: entryPoints.map(p => p.current ? 7 : 5),
                     pointBackgroundColor: entryPoints.map(p => p.side === 'long' ? '#0ecb81' : '#f6465d'),
                     pointBorderColor: '#fff',
-                    pointBorderWidth: 3,
+                    pointBorderWidth: 2,
                     showLine: false,
                     pointStyle: 'triangle'
                 };

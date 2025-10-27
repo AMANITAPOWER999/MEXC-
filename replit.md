@@ -15,12 +15,12 @@ This is a cryptocurrency trading bot application that implements an automated tr
   - **Intelligent fallback**: Automatically switches to bar chart if candlestick library fails to load
   - **Chart.js 4.4.1 compatibility**: Uses luxon adapter (v3.4.4) and chartjs-adapter-luxon (v1.3.1)
   - Chart updates every 3 seconds (real-time updates)
-  - 100 candles (100 minutes of data) as per technical specification
+  - 50 large candles (50 minutes of data) for better visibility
   - MEXC/Binance-style colors: bright green (#0ecb81) for bullish candles, red (#f6465d) for bearish candles
   - Professional exchange layout: Y-axis on right side, subtle grid lines (0.03-0.05 opacity), dark/black background
   - Enhanced tooltip with OHLC data formatted with thousand separators (no decimals on Y-axis)
-  - Entry/exit trade markers displayed as triangles (entry) and circles (exit)
-  - Large, readable chart format: height 400px, font size 14px on axes, markers 10-14px
+  - Entry/exit trade markers displayed as small triangles (5-7px entry) and circles (10px exit)
+  - Optimal readable format: height 200px, font size 14px on axes, full-width layout
   - No animations for performance and smooth real-time updates
   - Full candlestick anatomy: body (open-close), upper shadow (wick to high), lower shadow (wick to low)
   - Time scale: X-axis uses proper time series with automatic time formatting (HH:mm)
