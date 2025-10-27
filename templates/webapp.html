@@ -573,15 +573,18 @@
                     const pnlClass = pnl >= 0 ? 'text-success' : 'text-danger';
                     const sideClass = trade.side === 'long' ? 'bg-success' : 'bg-danger';
                     
+                    const exitTime = trade.exit_time || trade.time;
+                    const exitDate = exitTime ? new Date(exitTime).toLocaleString() : 'N/A';
+                    
                     return `
-                        <div class="list-group-item bg-dark border-secondary">
+                        <div class="list-group-item bg-dark border-secondary mb-3">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <span class="badge ${sideClass}">${trade.side.toUpperCase()}</span>
                                     <span class="${pnlClass} fw-bold ms-2">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</span>
                                 </div>
                                 <small class="text-muted">
-                                    ${new Date(trade.exit_time).toLocaleString()}
+                                    ${exitDate}
                                 </small>
                             </div>
                             <div class="mt-2">
