@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>goldantelopebtcx500</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--tg-theme-bg-color, #1a1a1a);
+            color: var(--tg-theme-text-color, #ffffff);
+            padding: 0;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .container {
+            padding: 16px;
+            max-width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .status-running {
+            background: rgba(14, 203, 129, 0.2);
+            color: #0ecb81;
+        }
+
+        .status-stopped {
+            background: rgba(246, 70, 93, 0.2);
+            color: #f6465d;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .position-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .position-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .position-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .position-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-long {
+            background: rgba(14, 203, 129, 0.2);
+            color: #0ecb81;
+        }
+
+        .badge-short {
+            background: rgba(246, 70, 93, 0.2);
+            color: #f6465d;
+        }
+
+        .position-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .info-item {
+            font-size: 14px;
+        }
+
+        .info-label {
+            color: rgba(255,255,255,0.6);
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            font-weight: 600;
+        }
+
+        .pnl-positive {
+            color: #0ecb81;
+        }
+
+        .pnl-negative {
+            color: #f6465d;
+        }
+
+        .signals-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .signals-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .signal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .signal-item:last-child {
+            border-bottom: none;
+        }
+
+        .signal-label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .signal-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .signal-long {
+            background: rgba(14, 203, 129, 0.2);
+            color: #0ecb81;
+        }
+
+        .signal-short {
+            background: rgba(246, 70, 93, 0.2);
+            color: #f6465d;
+        }
+
+        .signal-na {
+            background: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.6);
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-start {
+            background: #0ecb81;
+            color: white;
+        }
+
+        .btn-stop {
+            background: #f6465d;
+            color: white;
+        }
+
+        .btn-close {
+            background: rgba(255, 165, 0, 0.9);
+            color: white;
+        }
+
+        .btn-reset {
+            background: rgba(100, 149, 237, 0.9);
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .no-position {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .error {
+            background: rgba(246, 70, 93, 0.2);
+            color: #f6465d;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 goldantelopebtcx500</h1>
+            <p>MEXC BTC/USDT x500</p>
+            <span id="bot-status" class="status-badge status-stopped">LOADING...</span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Balance</div>
+                <div class="stat-value" id="balance">$0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">BTC Price</div>
+                <div class="stat-value" id="price">$0.00</div>
+            </div>
+        </div>
+
+        <div class="position-card">
+            <div class="position-header">
+                <div class="position-title">Current Position</div>
+                <span id="position-status" class="position-badge badge-long" style="display:none;">LONG</span>
+            </div>
+            <div id="no-position" class="no-position">
+                No open position
+            </div>
+            <div id="current-position" style="display:none;">
+                <div class="position-info">
+                    <div class="info-item">
+                        <div class="info-label">Entry</div>
+                        <div class="info-value" id="pos-entry">$0.00</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Size</div>
+                        <div class="info-value" id="pos-size">0 BTC</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Notional</div>
+                        <div class="info-value" id="pos-notional">$0.00</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">P&L</div>
+                        <div class="info-value" id="pos-pnl">$0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="signals-card">
+            <div class="signals-title">Trade Entry Signal</div>
+            <div class="signal-item">
+                <span class="signal-label">Level 1:</span>
+                <span id="sar-1m" class="signal-badge signal-na">N/A</span>
+            </div>
+            <div class="signal-item">
+                <span class="signal-label">Level 2:</span>
+                <span id="sar-5m" class="signal-badge signal-na">N/A</span>
+            </div>
+            <div class="signal-item">
+                <span class="signal-label">Level 3:</span>
+                <span id="sar-15m" class="signal-badge signal-na">N/A</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="start-btn" class="btn btn-start">▶️ Start Bot</button>
+            <button id="stop-btn" class="btn btn-stop">⏸️ Stop Bot</button>
+            <button id="close-btn" class="btn btn-close">✖️ Close Position</button>
+            <button id="reset-btn" class="btn btn-reset">🔄 Reset Balance</button>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        const API_BASE = window.location.origin;
+
+        async function fetchStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/api/status`);
+                const data = await response.json();
+                updateUI(data);
+            } catch (error) {
+                console.error('Error fetching status:', error);
+            }
+        }
+
+        function updateUI(data) {
+            const statusBadge = document.getElementById('bot-status');
+            if (data.bot_running) {
+                statusBadge.textContent = 'RUNNING';
+                statusBadge.className = 'status-badge status-running';
+            } else {
+                statusBadge.textContent = 'STOPPED';
+                statusBadge.className = 'status-badge status-stopped';
+            }
+
+            document.getElementById('balance').textContent = `$${parseFloat(data.balance).toFixed(2)}`;
+            
+            if (data.current_price) {
+                document.getElementById('price').textContent = `$${parseFloat(data.current_price).toFixed(2)}`;
+            }
+
+            if (data.in_position && data.position) {
+                document.getElementById('no-position').style.display = 'none';
+                document.getElementById('current-position').style.display = 'block';
+                
+                const posBadge = document.getElementById('position-status');
+                posBadge.style.display = 'inline-block';
+                posBadge.textContent = data.position.side.toUpperCase();
+                posBadge.className = `position-badge ${data.position.side === 'long' ? 'badge-long' : 'badge-short'}`;
+                
+                document.getElementById('pos-entry').textContent = `$${parseFloat(data.position.entry_price).toFixed(2)}`;
+                document.getElementById('pos-size').textContent = `${parseFloat(data.position.size).toFixed(6)} BTC`;
+                document.getElementById('pos-notional').textContent = `$${parseFloat(data.position.notional).toFixed(2)}`;
+                
+                const entryPrice = parseFloat(data.position.entry_price);
+                const size = parseFloat(data.position.size);
+                const currentPrice = parseFloat(data.current_price);
+                
+                let pnl;
+                if (data.position.side === 'long') {
+                    pnl = (currentPrice - entryPrice) * size;
+                } else {
+                    pnl = (entryPrice - currentPrice) * size;
+                }
+                
+                const pnlEl = document.getElementById('pos-pnl');
+                pnlEl.textContent = `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`;
+                pnlEl.className = `info-value ${pnl >= 0 ? 'pnl-positive' : 'pnl-negative'}`;
+            } else {
+                document.getElementById('no-position').style.display = 'block';
+                document.getElementById('current-position').style.display = 'none';
+                document.getElementById('position-status').style.display = 'none';
+            }
+
+            if (data.sar_directions) {
+                updateSARSignals(data.sar_directions);
+            }
+        }
+
+        function updateSARSignals(directions) {
+            const timeframes = {
+                '1m': 'sar-1m',
+                '5m': 'sar-5m',
+                '15m': 'sar-15m'
+            };
+
+            for (const [tf, elementId] of Object.entries(timeframes)) {
+                const element = document.getElementById(elementId);
+                const direction = directions[tf];
+                
+                if (direction === 'long') {
+                    element.textContent = 'LONG';
+                    element.className = 'signal-badge signal-long';
+                } else if (direction === 'short') {
+                    element.textContent = 'SHORT';
+                    element.className = 'signal-badge signal-short';
+                } else {
+                    element.textContent = 'N/A';
+                    element.className = 'signal-badge signal-na';
+                }
+            }
+        }
+
+        async function controlBot(action, endpoint) {
+            try {
+                tg.showConfirm(`Are you sure you want to ${action}?`, async (confirmed) => {
+                    if (confirmed) {
+                        const response = await fetch(`${API_BASE}/api/${endpoint}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' }
+                        });
+                        const data = await response.json();
+                        
+                        if (response.ok) {
+                            tg.showAlert(data.message || 'Success!');
+                            fetchStatus();
+                        } else {
+                            tg.showAlert(data.error || 'Error occurred');
+                        }
+                    }
+                });
+            } catch (error) {
+                tg.showAlert('Connection error');
+                console.error('Error:', error);
+            }
+        }
+
+        document.getElementById('start-btn').addEventListener('click', () => {
+            controlBot('start the bot', 'start_bot');
+        });
+
+        document.getElementById('stop-btn').addEventListener('click', () => {
+            controlBot('stop the bot', 'stop_bot');
+        });
+
+        document.getElementById('close-btn').addEventListener('click', () => {
+            controlBot('close the position', 'close_position');
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            controlBot('reset the balance to $100', 'reset_balance');
+        });
+
+        fetchStatus();
+        setInterval(fetchStatus, 3000);
+    </script>
+</body>
+</html>

@@ -68,6 +68,11 @@ def index():
     """Главная страница - дашборд"""
     return render_template('dashboard.html')
 
+@app.route('/webapp')
+def webapp():
+    """Telegram WebApp интерфейс"""
+    return render_template('webapp.html')
+
 @app.route('/api/status')
 def api_status():
     """Получение текущего статуса бота"""
@@ -89,6 +94,7 @@ def api_status():
             'position': state.get('position'),
             'current_price': current_price,
             'directions': directions,
+            'sar_directions': directions,
             'trades': state.get('trades', [])
         })
     except Exception as e:
@@ -412,6 +418,13 @@ def telegram_webhook():
 
 # Инициализация Telegram при загрузке модуля
 init_telegram()
+
+# Настройка Telegram WebApp
+try:
+    from telegram_bot_handler import setup_telegram_webapp
+    setup_telegram_webapp()
+except Exception as e:
+    logging.error(f"Failed to setup Telegram WebApp: {e}")
 
 if __name__ == '__main__':
     # Запуск Flask приложения
