@@ -471,28 +471,6 @@ class TradingBot:
                         time.sleep(1)
                         continue
                     
-                    # Проверка стоп лосс на 40% от ставки (маржи)
-                    current_price = self.get_current_price()
-                    entry_price = state["position"]["entry_price"]
-                    size = state["position"]["size_base"]
-                    margin = state["position"].get("margin", abs(state["position"]["notional"]) / 500)
-                    
-                    # Рассчитываем текущую прибыль
-                    if state["position"]["side"] == "long":
-                        current_pnl = (current_price - entry_price) * size
-                    else:
-                        current_pnl = (entry_price - current_price) * size
-                    
-                    # Стоп лосс на 40% от ставки (маржи)
-                    stop_loss_threshold = -margin * 0.4  # 40% от маржи в минус
-                    if current_pnl <= stop_loss_threshold:
-                        logging.info(f"❌ СТОП ЛОСС! PnL=${current_pnl:.2f} <= -40% от ставки (${stop_loss_threshold:.2f})")
-                        self.close_position(close_reason="stop_loss")
-                        state["skip_next_signal"] = True  # устанавливаем флаг пропуска
-                        self.save_state_to_file()
-                        time.sleep(1)
-                        continue
-                    
                     # Закрытие по смене 1m SAR (мгновенно)
                     if dir_1m != state["position"]["side"]:
                         logging.info("Closing because 1m SAR changed")
