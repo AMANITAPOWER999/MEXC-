@@ -5,31 +5,34 @@ This is a cryptocurrency trading bot application that implements an automated tr
 # Recent Changes
 
 ## October 27, 2025 - Telegram Mini Application (WebApp) Integration
-- **Telegram WebApp created**: Full mobile-optimized trading dashboard accessible from Telegram
+- **Telegram WebApp created**: Full-featured trading dashboard accessible from Telegram, identical to main dashboard
   - New route `/webapp` for Telegram mini application interface
-  - Mobile-first design using Telegram WebApp SDK
+  - **Exact copy of main dashboard** - same layout, same design, same functionality
+  - Uses Telegram WebApp SDK for native integration
   - Real-time updates (3-second polling) of balance, position, and signals
-  - Telegram-native UI with theme integration (bg_color, text_color from Telegram theme)
-  - Touch-optimized controls: Start Bot, Stop Bot, Close Position, Reset Balance
-  - Confirmation dialogs using native Telegram popups (tg.showConfirm, tg.showAlert)
-  - No password required - WebApp uses Telegram authentication
-- **WebApp Features**:
-  - Balance and BTC price display in grid layout
-  - Current position info with real-time P&L calculation
-  - Trade entry signals (Level 1/2/3 for 1m/5m/15m SAR)
-  - Color-coded badges (green for long, red for short)
-  - Responsive design optimized for mobile screens
+  - All control buttons: Start Bot, Stop Bot, Close Position, Delete Last Trade, Reset Balance
+  - Native Telegram alerts (tg.showAlert) instead of browser notifications
+  - No password required - WebApp bypasses password protection (Telegram authentication is enough)
+- **WebApp Features** (identical to main dashboard):
+  - 4 top cards: Balance, Available, BTC Price, Status
+  - Current Position section with full details (Side, Entry, Size, Notional, Time, P&L)
+  - Trade Entry Signal panel with Level 1/2/3 (1m/5m/15m SAR indicators)
+  - Trade History with last 10 trades
+  - Bootstrap 5 dark theme with Font Awesome icons
+  - Same CSS styling from dashboard.css
 - **Bot Menu Integration**:
+  - Bot: @GoldAntelopeBTCx500_bot
   - Telegram bot commands: /start, /status
   - Menu button "🚀 Open Dashboard" links to WebApp
-  - Automatic setup on app start via telegram_bot_handler.py
+  - Automatic setup via telegram_bot_handler.py
   - Welcome message with usage instructions sent to user
-- **New Telegram credentials**: Updated to bot token 8335488402:AAE6wbr5KH_EllDnAwssZNP-sjCmaRXoj4s and chat ID 7373419661
+- **New Telegram credentials**: Bot token 8335488402:AAE6wbr5kH_EllDnAwssZNP-sjCmaRXoj4s (corrected from KH to kH) and chat ID 7373419661
 - **Technical Implementation**:
-  - templates/webapp.html - Mobile WebApp interface
+  - templates/webapp.html - Full dashboard clone with Telegram SDK
   - telegram_bot_handler.py - Bot menu and command setup
   - Auto-detection of Replit domain for WebApp URL
   - Integration with existing Flask API endpoints
+  - Password-free access in WebApp (only for Telegram users)
 
 ## October 27, 2025 - Chart removed from dashboard
 - **Chart removal**: Completely removed the BTC/USDT 1m candlestick chart from dashboard
