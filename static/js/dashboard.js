@@ -17,22 +17,27 @@ class TradingDashboard {
         const ctx = document.getElementById('price-chart').getContext('2d');
         
         this.priceChart = new Chart(ctx, {
-            type: 'bar',
+            type: 'candlestick',
             data: {
-                labels: [],
                 datasets: [{
                     label: 'BTC/USDT',
                     data: [],
-                    backgroundColor: [],
-                    borderColor: [],
-                    borderWidth: 1.5,
-                    barPercentage: 0.9,
-                    categoryPercentage: 1.0
+                    color: {
+                        up: '#0ecb81',
+                        down: '#f6465d',
+                        unchanged: '#8d8d8d'
+                    },
+                    borderColor: {
+                        up: '#0ecb81',
+                        down: '#f6465d',
+                        unchanged: '#8d8d8d'
+                    }
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                parsing: false,
                 animation: false,
                 plugins: {
                     legend: {
@@ -60,16 +65,16 @@ class TradingDashboard {
                                 return context[0].label;
                             },
                             label: function(context) {
-                                const candle = context.raw;
-                                if (candle && typeof candle === 'object') {
+                                const data = context.raw;
+                                if (data && typeof data === 'object') {
                                     return [
-                                        `Open:   $${candle.o?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`,
-                                        `High:   $${candle.h?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`,
-                                        `Low:    $${candle.l?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`,
-                                        `Close:  $${candle.c?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`
+                                        `Open:   $${data.o?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`,
+                                        `High:   $${data.h?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`,
+                                        `Low:    $${data.l?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`,
+                                        `Close:  $${data.c?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`
                                     ];
                                 }
-                                return `Price: $${candle}`;
+                                return [];
                             }
                         }
                     }
@@ -129,30 +134,16 @@ class TradingDashboard {
             const data = await response.json();
             
             if (data.candles && data.candles.length > 0) {
-                const labels = data.candles.map(c => c.time);
-                const candleData = [];
-                const colors = [];
-                const borderColors = [];
+                // Format data for candlestick chart
+                const candleData = data.candles.map(c => ({
+                    x: c.time,
+                    o: c.open,
+                    h: c.high,
+                    l: c.low,
+                    c: c.close
+                }));
                 
-                // Create bar chart data with Binance-style colors
-                data.candles.forEach(c => {
-                    const isUp = c.close >= c.open;
-                    candleData.push({
-                        o: c.open,
-                        h: c.high,
-                        l: c.low,
-                        c: c.close,
-                        y: [c.low, c.high]  // Bar from low to high
-                    });
-                    // Binance/MEXC-style colors
-                    colors.push(isUp ? 'rgba(14, 203, 129, 0.85)' : 'rgba(246, 70, 93, 0.85)');
-                    borderColors.push(isUp ? '#0ecb81' : '#f6465d');
-                });
-                
-                this.priceChart.data.labels = labels;
-                this.priceChart.data.datasets[0].data = data.candles.map(c => c.close);
-                this.priceChart.data.datasets[0].backgroundColor = colors;
-                this.priceChart.data.datasets[0].borderColor = borderColors;
+                this.priceChart.data.datasets[0].data = candleData;
                 
                 // Add entry/exit markers
                 const entryPoints = [];
@@ -175,26 +166,26 @@ class TradingDashboard {
                     }
                 });
                 
-                // Add entry markers dataset - green for long, red for short
+                // Add entry markers dataset
                 this.priceChart.data.datasets[1] = {
                     type: 'scatter',
                     label: 'Entry',
                     data: entryPoints.map(p => ({x: p.x, y: p.y})),
                     pointRadius: entryPoints.map(p => p.current ? 8 : 6),
-                    pointBackgroundColor: entryPoints.map(p => p.side === 'long' ? '#28a745' : '#dc3545'),
+                    pointBackgroundColor: entryPoints.map(p => p.side === 'long' ? '#0ecb81' : '#f6465d'),
                     pointBorderColor: '#fff',
                     pointBorderWidth: 2,
                     showLine: false,
                     pointStyle: 'triangle'
                 };
                 
-                // Add exit markers dataset - green for long, red for short
+                // Add exit markers dataset
                 this.priceChart.data.datasets[2] = {
                     type: 'scatter',
                     label: 'Exit',
                     data: exitPoints.map(p => ({x: p.x, y: p.y})),
                     pointRadius: 6,
-                    pointBackgroundColor: exitPoints.map(p => p.side === 'long' ? '#28a745' : '#dc3545'),
+                    pointBackgroundColor: exitPoints.map(p => p.side === 'long' ? '#0ecb81' : '#f6465d'),
                     pointBorderColor: '#fff',
                     pointBorderWidth: 2,
                     showLine: false,
@@ -204,11 +195,7 @@ class TradingDashboard {
                 this.priceChart.update('none');
             } else {
                 // Clear chart if no data
-                this.priceChart.data.labels = [];
                 this.priceChart.data.datasets[0].data = [];
-                this.priceChart.data.datasets[0].backgroundColor = [];
-                this.priceChart.data.datasets[0].borderColor = [];
-                // Remove marker datasets by resizing array
                 this.priceChart.data.datasets.length = 1;
                 this.priceChart.update('none');
             }
