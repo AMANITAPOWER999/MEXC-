@@ -115,7 +115,7 @@ class TradingDashboard {
                             autoSkip: true,
                             maxTicksLimit: 15,
                             font: {
-                                size: 10
+                                size: 14
                             }
                         },
                         grid: {
@@ -129,7 +129,7 @@ class TradingDashboard {
                         ticks: {
                             color: '#8d8d8d',
                             font: {
-                                size: 10
+                                size: 14
                             },
                             callback: function(value) {
                                 return '$' + value.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
@@ -340,10 +340,10 @@ class TradingDashboard {
                     type: 'scatter',
                     label: 'Entry',
                     data: entryPoints.map(p => ({x: p.x, y: p.y})),
-                    pointRadius: entryPoints.map(p => p.current ? 8 : 6),
+                    pointRadius: entryPoints.map(p => p.current ? 14 : 10),
                     pointBackgroundColor: entryPoints.map(p => p.side === 'long' ? '#0ecb81' : '#f6465d'),
                     pointBorderColor: '#fff',
-                    pointBorderWidth: 2,
+                    pointBorderWidth: 3,
                     showLine: false,
                     pointStyle: 'triangle'
                 };
@@ -353,10 +353,10 @@ class TradingDashboard {
                     type: 'scatter',
                     label: 'Exit',
                     data: exitPoints.map(p => ({x: p.x, y: p.y})),
-                    pointRadius: 6,
+                    pointRadius: 10,
                     pointBackgroundColor: exitPoints.map(p => p.side === 'long' ? '#0ecb81' : '#f6465d'),
                     pointBorderColor: '#fff',
-                    pointBorderWidth: 2,
+                    pointBorderWidth: 3,
                     showLine: false,
                     pointStyle: 'circle'
                 };

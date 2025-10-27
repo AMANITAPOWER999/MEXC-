@@ -20,7 +20,7 @@ This is a cryptocurrency trading bot application that implements an automated tr
   - Professional exchange layout: Y-axis on right side, subtle grid lines (0.03-0.05 opacity), dark/black background
   - Enhanced tooltip with OHLC data formatted with thousand separators (no decimals on Y-axis)
   - Entry/exit trade markers displayed as triangles (entry) and circles (exit)
-  - Increased chart height (150px) for better visibility
+  - Large, readable chart format: height 400px, font size 14px on axes, markers 10-14px
   - No animations for performance and smooth real-time updates
   - Full candlestick anatomy: body (open-close), upper shadow (wick to high), lower shadow (wick to low)
   - Time scale: X-axis uses proper time series with automatic time formatting (HH:mm)
