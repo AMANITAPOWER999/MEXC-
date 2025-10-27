@@ -509,7 +509,7 @@
                 // Size
                 const sizeElement = document.getElementById('pos-size');
                 if (sizeElement) {
-                    sizeElement.textContent = `${parseFloat(position.size).toFixed(6)} BTC`;
+                    sizeElement.textContent = `${parseFloat(position.size_base).toFixed(6)} BTC`;
                 }
                 
                 // Notional value
@@ -529,7 +529,7 @@
                 const pnlElement = document.getElementById('pos-pnl');
                 if (pnlElement && currentPrice) {
                     const entryPrice = parseFloat(position.entry_price);
-                    const size = parseFloat(position.size);
+                    const size = parseFloat(position.size_base);
                     let pnl;
                     
                     if (position.side === 'long') {
