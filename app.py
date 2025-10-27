@@ -362,22 +362,44 @@ def api_delete_last_trade():
 
 @app.route('/api/reset_balance', methods=['POST'])
 def api_reset_balance():
-    """Reset balance to $100"""
+    """Reset balance to $100 and reset trade counter"""
     try:
         state['balance'] = 100.0
         state['available'] = 100.0
         state['in_position'] = False
         state['position'] = None
         state['trades'] = []
+        # Reset trade counter to start from 1
+        if 'telegram_trade_counter' in state:
+            del state['telegram_trade_counter']
         
         # Save state
         if bot_instance:
             bot_instance.save_state_to_file()
         
-        logging.info("Balance reset to $100")
-        return jsonify({'message': 'Balance reset to $100 successfully', 'balance': 100.0})
+        logging.info("Balance reset to $100 and trade counter reset")
+        return jsonify({'message': 'Balance reset to $100, trades cleared, counter reset to 1', 'balance': 100.0})
     except Exception as e:
         logging.error(f"Reset balance error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/send_current_position', methods=['POST'])
+def api_send_current_position():
+    """Send current position to Telegram"""
+    try:
+        if not telegram_notifier:
+            return jsonify({'error': 'Telegram not configured'}), 400
+        
+        current_price = bot_instance.get_current_price() if bot_instance else 0
+        position = state.get('position')
+        balance = state.get('balance', 0)
+        
+        telegram_notifier.send_current_position(position, current_price, balance)
+        
+        logging.info("Current position sent to Telegram")
+        return jsonify({'message': 'Current position sent to Telegram successfully'})
+    except Exception as e:
+        logging.error(f"Send position error: {e}")
         return jsonify({'error': str(e)}), 500
 
 @app.route('/api/verify_password', methods=['POST'])

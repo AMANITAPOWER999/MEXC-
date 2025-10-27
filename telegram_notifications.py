@@ -49,6 +49,55 @@ class TelegramNotifier:
             return True
         return False
     
+    def send_current_position(self, position, current_price, balance=0):
+        """Send notification about current open position"""
+        if not position:
+            message = """
+📊 <b>CURRENT POSITION</b>
+
+💤 No open position at the moment.
+💳 <b>Balance:</b> ${:.2f}
+            """.format(balance).strip()
+        else:
+            side_emoji = "📈" if position["side"] == "long" else "📉"
+            side_text = "LONG" if position["side"] == "long" else "SHORT"
+            trade_number = position.get("trade_number", 1)
+            
+            # Calculate current P&L
+            entry_price = position["entry_price"]
+            size = position["size_base"]
+            if position["side"] == "long":
+                pnl = (current_price - entry_price) * size
+            else:
+                pnl = (entry_price - current_price) * size
+            
+            pnl_emoji = "💚" if pnl > 0 else "❤️"
+            pnl_sign = "+" if pnl > 0 else ""
+            
+            # Calculate ROI
+            margin = position["notional"] / 500
+            roi = (pnl / margin) * 100 if margin > 0 else 0
+            
+            message = f"""
+📊 <b>CURRENT POSITION #{trade_number}</b>
+{side_emoji} <b>{side_text} BTC/USDT</b> (10.0% of bank)
+
+💰 <b>Entry Price:</b> ${entry_price:.2f}
+💰 <b>Current Price:</b> ${current_price:.2f}
+🎯 <b>Size:</b> {size:.6f} BTC
+💼 <b>Notional:</b> ${position["notional"]:.2f}
+💼 <b>Margin:</b> ${margin:.2f}
+⚡ <b>Leverage:</b> x500
+
+{pnl_emoji} <b>Unrealized P&L:</b> {pnl_sign}{pnl:.2f} USDT
+📈 <b>ROI:</b> {pnl_sign}{roi:.2f}%
+💳 <b>Balance:</b> ${balance:.2f}
+
+⏰ <b>Entry Time:</b> {datetime.fromisoformat(position["entry_time"]).strftime("%H:%M:%S")}
+            """.strip()
+        
+        self.send_message(message)
+    
     def send_position_opened(self, position, current_price, trade_number=1, balance=0):
         """Send notification when position is opened"""
         side_emoji = "📈" if position["side"] == "long" else "📉"
