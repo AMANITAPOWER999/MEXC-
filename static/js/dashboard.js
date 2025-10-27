@@ -378,8 +378,8 @@ class TradingDashboard {
             return;
         }
         
-        // Show last 10 trades
-        const recentTrades = trades.slice(-10).reverse();
+        // Show last 50 trades
+        const recentTrades = trades.slice(-50).reverse();
         
         const tradesHtml = recentTrades.map(trade => {
             const pnl = parseFloat(trade.pnl);
