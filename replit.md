@@ -10,7 +10,14 @@ This is a cryptocurrency trading bot application that implements an automated tr
 - **Password protection**: All control buttons (Start Bot, Stop Bot, Close Position, Delete Last Trade, Reset Balance) now require DASHBOARD_PASSWORD
 - **UI cleanup**: Removed "Paper trading mode active" text from dashboard
 - **Telegram notifications**: Removed "Reason" field from position closed messages
-- **1-minute chart**: Added interactive BTC/USDT price chart with entry/exit markers
+- **Professional chart**: Interactive 1-minute BTC/USDT candlestick chart with Binance/MEXC-style design
+  - Chart updates every 3 seconds (real-time)
+  - 120 candles (2 hours of data)
+  - Binance-style colors: bright green (#0ecb81) for up candles, red (#f6465d) for down candles
+  - Professional exchange layout: Y-axis on right, subtle grid lines, dark theme
+  - Enhanced tooltip with OHLC data formatted with thousand separators
+  - Entry/exit trade markers with triangles and circles
+  - Increased chart height for better visibility
 - **Trade Entry Signal**: Renamed from "SAR Directions" with Level 1/2/3 labels (instead of 1m/5m/15m)
 - **Delete Last Trade**: Replaced DEBUG SAR button with delete functionality
 - **Reset Balance**: Changed from Paper Trading badge to interactive button (resets to $100)

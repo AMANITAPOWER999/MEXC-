@@ -25,36 +25,48 @@ class TradingDashboard {
                     data: [],
                     backgroundColor: [],
                     borderColor: [],
-                    borderWidth: 1
+                    borderWidth: 1.5,
+                    barPercentage: 0.9,
+                    categoryPercentage: 1.0
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: false,
                 plugins: {
                     legend: {
-                        display: true,
-                        labels: {
-                            color: '#fff'
-                        }
+                        display: false
                     },
                     tooltip: {
                         mode: 'index',
                         intersect: false,
-                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        backgroundColor: 'rgba(0, 0, 0, 0.95)',
                         titleColor: '#fff',
                         bodyColor: '#fff',
-                        borderColor: '#ffc107',
+                        borderColor: 'rgba(255, 255, 255, 0.1)',
                         borderWidth: 1,
+                        padding: 12,
+                        displayColors: false,
+                        titleFont: {
+                            size: 12,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 11
+                        },
                         callbacks: {
+                            title: function(context) {
+                                return context[0].label;
+                            },
                             label: function(context) {
                                 const candle = context.raw;
                                 if (candle && typeof candle === 'object') {
                                     return [
-                                        `O: $${candle.o?.toFixed(2) || 'N/A'}`,
-                                        `H: $${candle.h?.toFixed(2) || 'N/A'}`,
-                                        `L: $${candle.l?.toFixed(2) || 'N/A'}`,
-                                        `C: $${candle.c?.toFixed(2) || 'N/A'}`
+                                        `Open:   $${candle.o?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`,
+                                        `High:   $${candle.h?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`,
+                                        `Low:    $${candle.l?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`,
+                                        `Close:  $${candle.c?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`
                                     ];
                                 }
                                 return `Price: $${candle}`;
@@ -64,30 +76,42 @@ class TradingDashboard {
                 },
                 scales: {
                     x: {
+                        offset: true,
                         ticks: {
-                            color: '#999',
+                            color: '#8d8d8d',
                             maxRotation: 0,
                             autoSkip: true,
-                            maxTicksLimit: 12
+                            maxTicksLimit: 15,
+                            font: {
+                                size: 10
+                            }
                         },
                         grid: {
                             display: true,
-                            color: 'rgba(255, 255, 255, 0.1)'
+                            color: 'rgba(255, 255, 255, 0.03)',
+                            drawBorder: false
                         }
                     },
                     y: {
+                        position: 'right',
                         ticks: {
-                            color: '#999'
+                            color: '#8d8d8d',
+                            font: {
+                                size: 10
+                            },
+                            callback: function(value) {
+                                return '$' + value.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
+                            }
                         },
                         grid: {
                             display: true,
-                            color: 'rgba(255, 255, 255, 0.1)'
+                            color: 'rgba(255, 255, 255, 0.05)',
+                            drawBorder: false
                         }
                     }
                 },
                 interaction: {
-                    mode: 'nearest',
-                    axis: 'x',
+                    mode: 'index',
                     intersect: false
                 }
             }
@@ -110,7 +134,7 @@ class TradingDashboard {
                 const colors = [];
                 const borderColors = [];
                 
-                // Create bar chart data with colors for up/down candles
+                // Create bar chart data with Binance-style colors
                 data.candles.forEach(c => {
                     const isUp = c.close >= c.open;
                     candleData.push({
@@ -120,8 +144,9 @@ class TradingDashboard {
                         c: c.close,
                         y: [c.low, c.high]  // Bar from low to high
                     });
-                    colors.push(isUp ? 'rgba(40, 167, 69, 0.8)' : 'rgba(220, 53, 69, 0.8)');  // Green up, Red down
-                    borderColors.push(isUp ? '#28a745' : '#dc3545');
+                    // Binance/MEXC-style colors
+                    colors.push(isUp ? 'rgba(14, 203, 129, 0.85)' : 'rgba(246, 70, 93, 0.85)');
+                    borderColors.push(isUp ? '#0ecb81' : '#f6465d');
                 });
                 
                 this.priceChart.data.labels = labels;
@@ -607,10 +632,10 @@ class TradingDashboard {
             this.updateDashboard();
         }, 3000);
         
-        // Update chart every 10 seconds
+        // Update chart every 3 seconds (same as dashboard)
         setInterval(() => {
             this.updateChart();
-        }, 10000);
+        }, 3000);
     }
 }
 
