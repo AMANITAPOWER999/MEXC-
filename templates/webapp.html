@@ -500,22 +500,28 @@
                     sideBadge.className = position.side === 'long' ? 'badge bg-success' : 'badge bg-danger';
                 }
                 
+                // Color class for all position elements
+                const colorClass = position.side === 'long' ? 'text-success' : 'text-danger';
+                
                 // Entry price
                 const entryElement = document.getElementById('pos-entry');
                 if (entryElement) {
                     entryElement.textContent = `$${parseFloat(position.entry_price).toFixed(2)}`;
+                    entryElement.className = colorClass;
                 }
                 
                 // Size
                 const sizeElement = document.getElementById('pos-size');
                 if (sizeElement) {
                     sizeElement.textContent = `${parseFloat(position.size_base).toFixed(6)} BTC`;
+                    sizeElement.className = colorClass;
                 }
                 
                 // Notional value
                 const notionalElement = document.getElementById('pos-notional');
                 if (notionalElement) {
                     notionalElement.textContent = `$${parseFloat(position.notional).toFixed(2)}`;
+                    notionalElement.className = colorClass;
                 }
                 
                 // Entry time
@@ -523,6 +529,7 @@
                 if (timeElement && position.entry_time) {
                     const entryTime = new Date(position.entry_time);
                     timeElement.textContent = entryTime.toLocaleTimeString();
+                    timeElement.className = colorClass;
                 }
                 
                 // P&L
