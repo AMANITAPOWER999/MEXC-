@@ -4,11 +4,11 @@ This is a cryptocurrency trading bot application that implements an automated tr
 
 # Recent Changes
 
-## October 27, 2025 - Chart optimizations: Y-axis auto-scaling and wider candlesticks
-- **Y-axis auto-scaling**: Implemented automatic vertical scale adjustment (grace: 2%) to fit candle min/max prices
-- **Wider candlesticks**: Increased barPercentage (1.0) and categoryPercentage (0.95) for better visibility
-- **LSP fixes**: Added pandas import to app.py, fixed datetime.strftime() errors
-- **Visual improvement**: Candlesticks now clearly visible as separate entities, not compressed into flat line
+## October 27, 2025 - Chart removed from dashboard
+- **Chart removal**: Completely removed the BTC/USDT 1m candlestick chart from dashboard
+- **JavaScript cleanup**: Removed all chart-related code from dashboard.js (initChart, updateChart, chart libraries)
+- **HTML cleanup**: Removed chart canvas element and Chart.js library dependencies
+- **Simplified dashboard**: Dashboard now focuses on trading signals, position info, and trade history only
 
 ## October 27, 2025 - Dashboard improvements and password protection
 - **Project renamed**: goldantilopabtc500 → goldantelopebtcx500
@@ -16,22 +16,6 @@ This is a cryptocurrency trading bot application that implements an automated tr
 - **Password protection**: All control buttons (Start Bot, Stop Bot, Close Position, Delete Last Trade, Reset Balance) now require DASHBOARD_PASSWORD
 - **UI cleanup**: Removed "Paper trading mode active" text from dashboard
 - **Telegram notifications**: Removed "Reason" field from position closed messages
-- **Professional chart**: Interactive 1-minute BTC/USDT **Japanese candlestick** chart with MEXC-style design
-  - **True candlestick chart** using chartjs-chart-financial library (v0.2.1 - Chart.js 4.4.1 compatible)
-  - **Intelligent fallback**: Automatically switches to bar chart if candlestick library fails to load
-  - **Chart.js 4.4.1 compatibility**: Uses luxon adapter (v3.4.4) and chartjs-adapter-luxon (v1.3.1)
-  - Chart updates every 3 seconds (real-time updates)
-  - 50 large candles (50 minutes of data) for better visibility
-  - MEXC/Binance-style colors: bright green (#0ecb81) for bullish candles, red (#f6465d) for bearish candles
-  - Professional exchange layout: Y-axis on right side, subtle grid lines (0.03-0.05 opacity), dark/black background
-  - Enhanced tooltip with OHLC data formatted with thousand separators (no decimals on Y-axis)
-  - Entry/exit trade markers displayed as small triangles (5-7px entry) and circles (10px exit)
-  - Optimal readable format: height 200px, font size 14px on axes, full-width layout
-  - No animations for performance and smooth real-time updates
-  - Full candlestick anatomy: body (open-close), upper shadow (wick to high), lower shadow (wick to low)
-  - Time scale: X-axis uses proper time series with automatic time formatting (HH:mm)
-  - Data conversion: Time strings converted to timestamps for accurate temporal rendering
-  - Console logging for library detection: shows "Candlestick library loaded successfully" or "Candlestick library not loaded, using bar chart fallback"
 - **Trade Entry Signal**: Renamed from "SAR Directions" with Level 1/2/3 labels (instead of 1m/5m/15m)
 - **Delete Last Trade**: Replaced DEBUG SAR button with delete functionality
 - **Reset Balance**: Changed from Paper Trading badge to interactive button (resets to $100)
