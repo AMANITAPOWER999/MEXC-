@@ -257,8 +257,8 @@ def api_chart_data():
                 'markers': []
             })
         
-        # Get last 120 candles (2 hours of 1m data) - bigger scale
-        df = bot_instance.fetch_ohlcv_tf('1m', limit=120)
+        # Get last 100 candles (100 minutes of 1m data) as per spec
+        df = bot_instance.fetch_ohlcv_tf('1m', limit=100)
         
         if df is None or len(df) == 0:
             return jsonify({
