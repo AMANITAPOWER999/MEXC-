@@ -11,7 +11,9 @@ This is a cryptocurrency trading bot application that implements an automated tr
 - **UI cleanup**: Removed "Paper trading mode active" text from dashboard
 - **Telegram notifications**: Removed "Reason" field from position closed messages
 - **Professional chart**: Interactive 1-minute BTC/USDT **Japanese candlestick** chart with MEXC-style design
-  - **True candlestick chart** using chartjs-chart-financial library
+  - **True candlestick chart** using chartjs-chart-financial library (v0.2.0)
+  - **Intelligent fallback**: Automatically switches to bar chart if candlestick library fails to load
+  - **Chart.js 4.4.0 compatibility**: Uses luxon adapter (v3.4.4) and chartjs-adapter-luxon (v1.3.1)
   - Chart updates every 3 seconds (real-time updates)
   - 100 candles (100 minutes of data) as per technical specification
   - MEXC/Binance-style colors: bright green (#0ecb81) for bullish candles, red (#f6465d) for bearish candles
@@ -21,6 +23,7 @@ This is a cryptocurrency trading bot application that implements an automated tr
   - Increased chart height (150px) for better visibility
   - No animations for performance and smooth real-time updates
   - Full candlestick anatomy: body (open-close), upper shadow (wick to high), lower shadow (wick to low)
+  - Console logging for library detection: shows "Candlestick library loaded successfully" or "Candlestick library not loaded, using bar chart fallback"
 - **Trade Entry Signal**: Renamed from "SAR Directions" with Level 1/2/3 labels (instead of 1m/5m/15m)
 - **Delete Last Trade**: Replaced DEBUG SAR button with delete functionality
 - **Reset Balance**: Changed from Paper Trading badge to interactive button (resets to $100)

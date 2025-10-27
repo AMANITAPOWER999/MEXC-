@@ -16,6 +16,26 @@ class TradingDashboard {
     initChart() {
         const ctx = document.getElementById('price-chart').getContext('2d');
         
+        // Check if candlestick controller is available (Chart.js 4 compatible)
+        this.chartType = 'bar'; // default to bar
+        
+        try {
+            // Chart.js 4 uses registry instead of controllers
+            if (window.Chart && window.Chart.registry && window.Chart.registry.getController('candlestick')) {
+                console.log('Candlestick library loaded successfully');
+                this.chartType = 'candlestick';
+                this.initCandlestickChart(ctx);
+            } else {
+                console.log('Candlestick library not loaded, using bar chart fallback');
+                this.initBarChart(ctx);
+            }
+        } catch (e) {
+            console.log('Candlestick library not loaded, using bar chart fallback');
+            this.initBarChart(ctx);
+        }
+    }
+
+    initCandlestickChart(ctx) {
         this.priceChart = new Chart(ctx, {
             type: 'candlestick',
             data: {
@@ -123,6 +143,111 @@ class TradingDashboard {
         });
     }
 
+    initBarChart(ctx) {
+        this.priceChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'BTC/USDT',
+                    data: [],
+                    backgroundColor: [],
+                    borderColor: [],
+                    borderWidth: 1.5,
+                    barPercentage: 0.9,
+                    categoryPercentage: 1.0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: 'rgba(0, 0, 0, 0.95)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: 'rgba(255, 255, 255, 0.1)',
+                        borderWidth: 1,
+                        padding: 12,
+                        displayColors: false,
+                        titleFont: {
+                            size: 12,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 11
+                        },
+                        callbacks: {
+                            title: (context) => {
+                                return context[0].label;
+                            },
+                            label: (context) => {
+                                // Get OHLC data from metadata
+                                const index = context.dataIndex;
+                                if (this.candleMetadata && this.candleMetadata[index]) {
+                                    const candle = this.candleMetadata[index];
+                                    return [
+                                        `Open:   $${candle.o?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`,
+                                        `High:   $${candle.h?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`,
+                                        `Low:    $${candle.l?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`,
+                                        `Close:  $${candle.c?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) || 'N/A'}`
+                                    ];
+                                }
+                                return [];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        offset: true,
+                        ticks: {
+                            color: '#8d8d8d',
+                            maxRotation: 0,
+                            autoSkip: true,
+                            maxTicksLimit: 15,
+                            font: {
+                                size: 10
+                            }
+                        },
+                        grid: {
+                            display: true,
+                            color: 'rgba(255, 255, 255, 0.03)',
+                            drawBorder: false
+                        }
+                    },
+                    y: {
+                        position: 'right',
+                        ticks: {
+                            color: '#8d8d8d',
+                            font: {
+                                size: 10
+                            },
+                            callback: function(value) {
+                                return '$' + value.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
+                            }
+                        },
+                        grid: {
+                            display: true,
+                            color: 'rgba(255, 255, 255, 0.05)',
+                            drawBorder: false
+                        }
+                    }
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                }
+            }
+        });
+    }
+
     async updateChart() {
         try {
             const response = await fetch('/api/chart_data');
@@ -134,16 +259,38 @@ class TradingDashboard {
             const data = await response.json();
             
             if (data.candles && data.candles.length > 0) {
-                // Format data for candlestick chart
-                const candleData = data.candles.map(c => ({
-                    x: c.time,
-                    o: c.open,
-                    h: c.high,
-                    l: c.low,
-                    c: c.close
-                }));
-                
-                this.priceChart.data.datasets[0].data = candleData;
+                if (this.chartType === 'candlestick') {
+                    // Format data for candlestick chart
+                    const candleData = data.candles.map(c => ({
+                        x: c.time,
+                        o: c.open,
+                        h: c.high,
+                        l: c.low,
+                        c: c.close
+                    }));
+                    
+                    this.priceChart.data.datasets[0].data = candleData;
+                } else {
+                    // Format data for bar chart (fallback) - use close price for bar height
+                    this.priceChart.data.labels = data.candles.map(c => c.time);
+                    
+                    // Store full candle data for tooltip, but use close for the bar
+                    const barData = data.candles.map(c => c.close);
+                    
+                    // Store full OHLC for tooltips as metadata
+                    this.candleMetadata = data.candles.map(c => ({
+                        o: c.open,
+                        h: c.high,
+                        l: c.low,
+                        c: c.close
+                    }));
+                    
+                    const colors = data.candles.map(c => c.close >= c.open ? '#0ecb81' : '#f6465d');
+                    
+                    this.priceChart.data.datasets[0].data = barData;
+                    this.priceChart.data.datasets[0].backgroundColor = colors;
+                    this.priceChart.data.datasets[0].borderColor = colors;
+                }
                 
                 // Add entry/exit markers
                 const entryPoints = [];
