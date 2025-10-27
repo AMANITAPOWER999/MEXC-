@@ -359,7 +359,7 @@ class TradingDashboard {
             }
             
             pnlElement.textContent = `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} USDT`;
-            pnlElement.className = pnl >= 0 ? 'text-success' : 'text-danger';
+            pnlElement.className = colorClass;
         }
     }
 
