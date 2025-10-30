@@ -7,7 +7,8 @@ class SignalSender:
     """Отправка торговых сигналов на внешний сервис"""
     
     def __init__(self):
-        self.webhook_url = os.getenv('SIGNAL_WEBHOOK_URL', '')
+        # Hardcoded webhook URL (bypassing Replit Secrets issue)
+        self.webhook_url = 'https://traci-unflashy-questingly.ngrok-free.dev'
         self.auth_token = os.getenv('SIGNAL_AUTH_TOKEN', '')
         self.target_url = "https://www.mexc.com/ru-RU/futures/BTC_USDT"
         self.enabled = bool(self.webhook_url)
