@@ -4,11 +4,12 @@ This is a cryptocurrency trading bot application that implements an automated tr
 
 # Recent Changes
 
-## October 30, 2025 - Signal mode format change to uppercase
-- **Signal format updated**: Changed `mode` field from capitalized to uppercase
-  - Previous format: `"mode": "Open"` or `"mode": "Close"`
-  - New format: `"mode": "OPEN"` or `"mode": "CLOSE"`
-- **All signals now use uppercase mode**: Ensures consistency with trading platform expectations
+## October 30, 2025 - Signal format updates and balance reset
+- **Signal mode format**: Changed `mode` field from capitalized to uppercase (`"OPEN"` / `"CLOSE"`)
+- **SHORT signal format fixed**: Removed special logic for SHORT CLOSE
+  - Previous: SHORT CLOSE sent as `openType: "Long", closeType: "Long"`
+  - New: SHORT CLOSE now correctly sends as `openType: "Short", closeType: "Short"`
+- **All signals now consistent**: LONG and SHORT positions use their respective types for both OPEN and CLOSE
 - **Balance reset**: Bot state reset to $100 starting balance, trade counter starts from #1
 
 ## October 27, 2025 - Telegram Mini Application (WebApp) Integration
@@ -60,10 +61,10 @@ This is a cryptocurrency trading bot application that implements an automated tr
 
 ## October 24, 2025 - Обновление формата сигналов MEXC
 - **Формат сигналов обновлен**: Изменен формат на капитализированные значения и полный URL MEXC
-  - LONG OPEN: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Long", "openPercent": 10, "closeType": "Long", "closePercent": 100, "mode": "Open"}}`
-  - LONG CLOSE: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Long", "openPercent": 10, "closeType": "Long", "closePercent": 100, "mode": "Close"}}`
-  - SHORT OPEN: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Short", "openPercent": 10, "closeType": "Short", "closePercent": 100, "mode": "Open"}}`
-  - SHORT CLOSE: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Long", "openPercent": 10, "closeType": "Long", "closePercent": 100, "mode": "Close"}}`
+  - LONG OPEN: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Long", "openPercent": 10, "closeType": "Long", "closePercent": 100, "mode": "OPEN"}}`
+  - LONG CLOSE: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Long", "openPercent": 10, "closeType": "Long", "closePercent": 100, "mode": "CLOSE"}}`
+  - SHORT OPEN: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Short", "openPercent": 10, "closeType": "Short", "closePercent": 100, "mode": "OPEN"}}`
+  - SHORT CLOSE: `{"settings": {"targetUrl": "https://www.mexc.com/ru-RU/futures/BTC_USDT", "openType": "Short", "openPercent": 10, "closeType": "Short", "closePercent": 100, "mode": "CLOSE"}}`
 - **Торговый инструмент**: Полная миграция с ETH/USDT на BTC/USDT для MEXC
 - **Изменения во всех компонентах**:
   - SYMBOL в trading_bot.py: "BTC/USDT"

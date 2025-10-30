@@ -36,20 +36,12 @@ class SignalSender:
         # Преобразуем в правильный формат с заглавной буквы
         position_capitalized = position_type.capitalize()  # LONG -> Long, SHORT -> Short
         
-        # Специальная логика для SHORT CLOSE: отправляем как Long
-        if position_type == "SHORT" and mode == "CLOSE":
-            open_type = "Long"
-            close_type = "Long"
-        else:
-            open_type = position_capitalized
-            close_type = position_capitalized
-        
         payload = {
             "settings": {
                 "targetUrl": self.target_url,
-                "openType": open_type,
+                "openType": position_capitalized,
                 "openPercent": 10,
-                "closeType": close_type,
+                "closeType": position_capitalized,
                 "closePercent": 100,
                 "mode": mode
             }
