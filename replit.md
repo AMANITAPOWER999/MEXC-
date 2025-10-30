@@ -4,6 +4,13 @@ This is a cryptocurrency trading bot application that implements an automated tr
 
 # Recent Changes
 
+## October 30, 2025 - Signal mode format change to uppercase
+- **Signal format updated**: Changed `mode` field from capitalized to uppercase
+  - Previous format: `"mode": "Open"` or `"mode": "Close"`
+  - New format: `"mode": "OPEN"` or `"mode": "CLOSE"`
+- **All signals now use uppercase mode**: Ensures consistency with trading platform expectations
+- **Balance reset**: Bot state reset to $100 starting balance, trade counter starts from #1
+
 ## October 27, 2025 - Telegram Mini Application (WebApp) Integration
 - **Telegram WebApp created**: Full-featured trading dashboard accessible from Telegram, identical to main dashboard
   - New route `/webapp` for Telegram mini application interface

@@ -35,7 +35,6 @@ class SignalSender:
         
         # Преобразуем в правильный формат с заглавной буквы
         position_capitalized = position_type.capitalize()  # LONG -> Long, SHORT -> Short
-        mode_capitalized = mode.capitalize()  # OPEN -> Open, CLOSE -> Close
         
         # Специальная логика для SHORT CLOSE: отправляем как Long
         if position_type == "SHORT" and mode == "CLOSE":
@@ -52,7 +51,7 @@ class SignalSender:
                 "openPercent": 10,
                 "closeType": close_type,
                 "closePercent": 100,
-                "mode": mode_capitalized
+                "mode": mode
             }
         }
         
