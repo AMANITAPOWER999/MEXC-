@@ -326,7 +326,7 @@ class TradingDashboard {
         // Size
         const sizeElement = document.getElementById('pos-size');
         if (sizeElement) {
-            sizeElement.textContent = `${parseFloat(position.size_base).toFixed(6)} BTC`;
+            sizeElement.textContent = `${parseFloat(position.size_base).toFixed(6)} ETH`;
             sizeElement.className = colorClass;
         }
         

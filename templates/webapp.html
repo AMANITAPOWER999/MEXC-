@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>goldantelopebtcx500 — MEXC Trading Dashboard</title>
+    <title>goldantelopeethx500 — MEXC Trading Dashboard</title>
     
     <!-- Telegram WebApp SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -25,9 +25,9 @@
                         <div class="row align-items-center">
                             <div class="col-md-6">
                                 <h2 class="text-primary mb-0">
-                                    <i class="fas fa-chart-line"></i> goldantelopebtcx500
+                                    <i class="fas fa-chart-line"></i> goldantelopeethx500
                                 </h2>
-                                <p class="text-muted mb-0">MEXC BTC/USDT x500</p>
+                                <p class="text-muted mb-0">MEXC ETH/USDT x500</p>
                             </div>
                             <div class="col-md-6 text-end">
                                 <div class="bot-status">
@@ -82,7 +82,7 @@
                     <div class="col-md-3">
                         <div class="card bg-dark border-warning">
                             <div class="card-body text-center">
-                                <h5 class="text-warning">BTC Price</h5>
+                                <h5 class="text-warning">ETH Price</h5>
                                 <h3 id="current-price" class="text-light">$0.00</h3>
                             </div>
                         </div>
@@ -553,7 +553,7 @@
                 // Size
                 const sizeElement = document.getElementById('pos-size');
                 if (sizeElement) {
-                    sizeElement.textContent = `${parseFloat(position.size_base).toFixed(6)} BTC`;
+                    sizeElement.textContent = `${parseFloat(position.size_base).toFixed(6)} ETH`;
                     sizeElement.className = colorClass;
                 }
                 
