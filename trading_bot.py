@@ -19,7 +19,7 @@ API_SECRET = os.getenv("MEXC_SECRET", "")
 RUN_IN_PAPER = os.getenv("RUN_IN_PAPER", "1") == "1"
 USE_SIMULATOR = os.getenv("USE_SIMULATOR", "0") == "1"  # Переключаемся на реальные данные с новыми API ключами
 
-SYMBOL = "BTC/USDT"  # MEXC spot/futures symbol format  # инструмент
+SYMBOL = "ETH/USDT"  # MEXC spot/futures symbol format  # инструмент
 LEVERAGE = 500  # плечо (фиксированное)
 ISOLATED = True  # изолированная маржа
 POSITION_PERCENT = 0.10  # 10% от доступного баланса
@@ -69,14 +69,14 @@ class TradingBot:
         
     def save_state_to_file(self):
         try:
-            with open("goldantilopabtc500_state.json", "w") as f:
+            with open("goldantilopaeth500_state.json", "w") as f:
                 json.dump(state, f, default=str, indent=2)
         except Exception as e:
             logging.error(f"Save error: {e}")
 
     def load_state_from_file(self):
         try:
-            with open("goldantilopabtc500_state.json", "r") as f:
+            with open("goldantilopaeth500_state.json", "r") as f:
                 data = json.load(f)
                 state.update(data)
         except:

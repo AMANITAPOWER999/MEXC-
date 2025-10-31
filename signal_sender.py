@@ -10,7 +10,7 @@ class SignalSender:
         # Hardcoded webhook URL (bypassing Replit Secrets issue)
         self.webhook_url = 'https://traci-unflashy-questingly.ngrok-free.dev/trade/start'
         self.auth_token = os.getenv('SIGNAL_AUTH_TOKEN', '')
-        self.target_url = "https://www.mexc.com/ru-RU/futures/BTC_USDT"
+        self.target_url = "https://www.mexc.com/ru-RU/futures/ETH_USDT"
         self.enabled = bool(self.webhook_url)
         
         if not self.enabled:
