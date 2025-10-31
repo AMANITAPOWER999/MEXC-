@@ -1,9 +1,18 @@
 {
   "balance": 322.56620350843593,
-  "available": 322.56620350843593,
-  "in_position": false,
-  "position": null,
-  "last_trade_time": "2025-10-31T16:47:25.168153",
+  "available": 290.30958315759233,
+  "in_position": true,
+  "position": {
+    "side": "short",
+    "entry_price": 3826.18,
+    "size_base": 4.215251288601634,
+    "notional": 16128.310175421797,
+    "margin": 32.25662035084359,
+    "entry_time": "2025-10-31T16:51:36.392676",
+    "close_time_seconds": 759,
+    "trade_number": 49
+  },
+  "last_trade_time": "2025-10-31T16:51:36.392676",
   "last_1m_dir": "short",
   "one_min_flip_count": 0,
   "skip_next_signal": false,
@@ -229,5 +238,5 @@
       "close_reason": "sar_reversal"
     }
   ],
-  "telegram_trade_counter": 48
+  "telegram_trade_counter": 49
 }
