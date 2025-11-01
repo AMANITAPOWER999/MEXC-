@@ -1,6 +1,6 @@
 # Overview
 
-This project is a cryptocurrency trading bot designed for automated trading on the BTC/USDT pair with x500 leverage. It utilizes a Parabolic SAR (SAR) indicator strategy across multiple timeframes (1m, 5m, 15m) to generate trading signals. The system includes a Flask-based web dashboard for monitoring and control, real-time Telegram notifications for trade alerts, and a market simulator for testing. The primary goal is to provide an accessible and automated trading solution with a user-friendly interface, including a Telegram Mini Application for on-the-go management.
+This project is a cryptocurrency trading bot designed for automated trading on the ETH/USDT pair with x500 leverage. It utilizes a Parabolic SAR (SAR) indicator strategy across multiple timeframes (1m, 5m) to generate trading signals. The system includes a Flask-based web dashboard for monitoring and control, real-time Telegram notifications for trade alerts, and a market simulator for testing. The primary goal is to provide an accessible and automated trading solution with a user-friendly interface, including a Telegram Mini Application for on-the-go management.
 
 # User Preferences
 
@@ -26,14 +26,14 @@ Preferred communication style: Simple, everyday language.
 
 ## Trading Strategy
 - **Algorithm**: Simplified Parabolic SAR strategy.
-- **Entry Condition**: A position is opened when the 15m SAR direction aligns with the 1m SAR direction.
+- **Entry Condition**: A position is opened when the 5m SAR direction aligns with the 1m SAR direction.
 - **Exit Condition**: A position is closed when the 1m SAR direction changes.
 - **Risk Management**:
     - Position Sizing: 10% of the current balance is used for each trade, dynamically calculated.
     - Leverage: x500 leverage is applied.
     - Trade Duration: Each position has a random close time between 8 to 13 minutes (480-780 seconds).
 - **Operating Mode**: Paper trading mode is active with a starting balance of $100.
-- **Instrument**: BTC/USDT.
+- **Instrument**: ETH/USDT.
 
 ## Data Storage
 - **State Persistence**: Bot state, trading history, and configuration are stored in JSON files.
@@ -48,7 +48,7 @@ Preferred communication style: Simple, everyday language.
 # External Dependencies
 
 ## Trading Exchange
-- **MEXC API**: Used for cryptocurrency exchange integration, primarily with BTC/USDT.
+- **MEXC API**: Used for cryptocurrency exchange integration, primarily with ETH/USDT.
 - **ccxt library**: Employed for unified exchange API interaction, market data, and order execution.
 
 ## Notification Services
