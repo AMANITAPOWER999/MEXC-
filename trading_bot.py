@@ -480,7 +480,7 @@ class TradingBot:
                         time.sleep(1)
                         continue
 
-                # Если не в позиции — проверяем условие входа: SAR 5m и 1m совпадают
+                # Если не в позиции — проверяем условие входа: SAR 15m и 1m совпадают
                 else:
                     # Отслеживание смены 1m SAR для сброса флага пропуска
                     if state["last_1m_dir"] and state["last_1m_dir"] != dir_1m:
@@ -492,22 +492,22 @@ class TradingBot:
                     # Сохраняем текущее направление для отслеживания смен
                     state["last_1m_dir"] = dir_1m
                     
-                    # Вход когда 5m и 1m SAR совпадают (только если не нужно пропускать)
-                    if dir_1m in ["long", "short"] and dir_1m == dir_5m and not state["skip_next_signal"]:
+                    # Вход когда 15m и 1m SAR совпадают (только если не нужно пропускать)
+                    if dir_1m in ["long", "short"] and dir_1m == dir_15m and not state["skip_next_signal"]:
                         # вход в сторону SAR
                         side = "buy" if dir_1m == "long" else "sell"
                         price = self.get_current_price()
                         # compute order size
                         size_base, notional = self.compute_order_size_usdt(state["balance"], price if price > 0 else 1.0)
-                        logging.info(f"Signal to OPEN {side} — 5m:{dir_5m} 1m:{dir_1m} size_base={size_base:.6f} notional=${notional:.2f} price={price}")
+                        logging.info(f"Signal to OPEN {side} — 15m:{dir_15m} 1m:{dir_1m} size_base={size_base:.6f} notional=${notional:.2f} price={price}")
                         
                         # Place order (маржа уже вычитается в place_market_order)
                         pos = self.place_market_order(side, amount_base=size_base)
                         
                         self.save_state_to_file()
                         time.sleep(1)
-                    elif state["skip_next_signal"] and dir_1m in ["long", "short"] and dir_1m == dir_5m:
-                        logging.info(f"🔄 Skip flag active: 5m:{dir_5m} = 1m:{dir_1m} (will trade after next 1m change)")
+                    elif state["skip_next_signal"] and dir_1m in ["long", "short"] and dir_1m == dir_15m:
+                        logging.info(f"🔄 Skip flag active: 15m:{dir_15m} = 1m:{dir_1m} (will trade after next 1m change)")
                     else:
                         # нет общего сигнала
                         pass
