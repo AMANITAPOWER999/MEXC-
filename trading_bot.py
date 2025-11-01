@@ -518,25 +518,36 @@ class TradingBot:
                     # Сохраняем текущее направление для отслеживания смен
                     state["last_1m_dir"] = dir_1m
                     
-                    # Вход когда 15m и 1m SAR совпадают И MA фильтр разрешает (только если не нужно пропускать)
+                    # Вход когда 15m и 1m SAR совпадают (только если не нужно пропускать)
                     if dir_1m in ["long", "short"] and dir_1m == dir_15m and not state["skip_next_signal"]:
-                        # Проверяем MA фильтр
-                        if ma_condition is not None and ma_condition == dir_1m:
-                            # вход в сторону SAR (MA разрешает)
+                        # MA фильтр применяется ТОЛЬКО для SHORT позиций
+                        can_enter = False
+                        
+                        if dir_1m == "long":
+                            # LONG - MA фильтр НЕ применяется, всегда разрешаем
+                            can_enter = True
+                            logging.info(f"LONG signal: 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition} (MA filter not used for LONG)")
+                        elif dir_1m == "short":
+                            # SHORT - применяем MA фильтр
+                            if ma_condition == "short":
+                                can_enter = True
+                                logging.info(f"SHORT signal: 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition}✅ (MA confirms SHORT)")
+                            else:
+                                logging.info(f"🚫 SHORT signal blocked by MA filter: 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition}")
+                        
+                        if can_enter:
+                            # вход в позицию
                             side = "buy" if dir_1m == "long" else "sell"
                             price = self.get_current_price()
                             # compute order size
                             size_base, notional = self.compute_order_size_usdt(state["balance"], price if price > 0 else 1.0)
-                            logging.info(f"Signal to OPEN {side} — 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition}✅ size_base={size_base:.6f} notional=${notional:.2f} price={price}")
+                            logging.info(f"Signal to OPEN {side} — size_base={size_base:.6f} notional=${notional:.2f} price={price}")
                             
                             # Place order (маржа уже вычитается в place_market_order)
                             pos = self.place_market_order(side, amount_base=size_base)
                             
                             self.save_state_to_file()
                             time.sleep(1)
-                        else:
-                            # SAR совпадают, но MA фильтр блокирует
-                            logging.info(f"🚫 SAR signal blocked by MA filter: 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition}")
                     elif state["skip_next_signal"] and dir_1m in ["long", "short"] and dir_1m == dir_15m:
                         logging.info(f"🔄 Skip flag active: 15m:{dir_15m} = 1m:{dir_1m} (will trade after next 1m change)")
                     else:
