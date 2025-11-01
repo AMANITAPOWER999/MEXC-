@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 import ccxt
 import pandas as pd
-from ta.trend import PSARIndicator
+from ta.trend import PSARIndicator, MACD
 import logging
 from market_simulator import MarketSimulator
 from signal_sender import SignalSender
@@ -159,6 +159,35 @@ class TradingBot:
         except Exception as e:
             logging.error(f"MA calculation error: {e}")
             return None
+
+    def check_macd_red_unfilled(self, df: pd.DataFrame):
+        """
+        Проверяет условие "красные незакрашенные полосы MACD":
+        - Histogram < 0 (красный)
+        - Histogram растет (предыдущий был более отрицательным)
+        Это признак разворота вверх для LONG
+        """
+        if df is None or len(df) < 35:  # Нужно минимум 35 свечей для MACD
+            return False
+        try:
+            close_series = pd.Series(df["close"].values)
+            macd_indicator = MACD(close=close_series, window_slow=26, window_fast=12, window_sign=9)
+            histogram = macd_indicator.macd_diff()
+            
+            if histogram is None or len(histogram) < 2:
+                return False
+            
+            current_hist = histogram.iloc[-1]
+            previous_hist = histogram.iloc[-2]
+            
+            # Красные незакрашенные: histogram < 0 И растет (становится меньше отрицательным)
+            if current_hist < 0 and current_hist > previous_hist:
+                return True
+            
+            return False
+        except Exception as e:
+            logging.error(f"MACD calculation error: {e}")
+            return False
 
     def get_current_directions(self):
         """Get current PSAR directions for all timeframes"""
@@ -476,7 +505,11 @@ class TradingBot:
                 # Вычисляем MA условие на 1m таймфрейме
                 ma_condition = self.get_ma_condition(dfs["1m"])
                 
-                logging.info(f"[{self.now()}] dirs => 1m:{dir_1m} 5m:{dir_5m} 15m:{dir_15m} | MA:{ma_condition}")
+                # Проверяем MACD красные незакрашенные полосы (для LONG)
+                macd_red_unfilled = self.check_macd_red_unfilled(dfs["1m"])
+                macd_status = "red_unfilled✅" if macd_red_unfilled else "no"
+                
+                logging.info(f"[{self.now()}] dirs => 1m:{dir_1m} 5m:{dir_5m} 15m:{dir_15m} | MA:{ma_condition} | MACD:{macd_status}")
                 
                 # Store current SAR directions for sheets reporting
                 self._current_sar_directions = dirs
@@ -524,9 +557,12 @@ class TradingBot:
                         can_enter = False
                         
                         if dir_1m == "long":
-                            # LONG - MA фильтр НЕ применяется, всегда разрешаем
-                            can_enter = True
-                            logging.info(f"LONG signal: 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition} (MA filter not used for LONG)")
+                            # LONG - проверяем MACD красные незакрашенные полосы
+                            if macd_red_unfilled:
+                                can_enter = True
+                                logging.info(f"LONG signal: 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition} MACD:red_unfilled✅")
+                            else:
+                                logging.info(f"🚫 LONG signal blocked: 15m:{dir_15m} 1m:{dir_1m} MACD:{macd_status} (need red_unfilled)")
                         elif dir_1m == "short":
                             # SHORT - применяем MA фильтр
                             if ma_condition == "short":
