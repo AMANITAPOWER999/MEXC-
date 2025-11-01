@@ -160,34 +160,37 @@ class TradingBot:
             logging.error(f"MA calculation error: {e}")
             return None
 
-    def check_macd_red_unfilled(self, df: pd.DataFrame):
+    def check_macd_unfilled_for_long(self, df: pd.DataFrame):
         """
-        Проверяет условие "красные незакрашенные полосы MACD":
-        - Histogram < 0 (красный)
-        - Histogram растет (предыдущий был более отрицательным)
-        Это признак разворота вверх для LONG
+        Проверяет условия MACD незакрашенных полос для LONG:
+        1. Красные незакрашенные: histogram < 0 И растет (разворот вверх)
+        2. Зеленые незакрашенные: histogram > 0 И уменьшается (коррекция вверх)
         """
         if df is None or len(df) < 35:  # Нужно минимум 35 свечей для MACD
-            return False
+            return False, None
         try:
             close_series = pd.Series(df["close"].values)
             macd_indicator = MACD(close=close_series, window_slow=26, window_fast=12, window_sign=9)
             histogram = macd_indicator.macd_diff()
             
             if histogram is None or len(histogram) < 2:
-                return False
+                return False, None
             
             current_hist = histogram.iloc[-1]
             previous_hist = histogram.iloc[-2]
             
             # Красные незакрашенные: histogram < 0 И растет (становится меньше отрицательным)
             if current_hist < 0 and current_hist > previous_hist:
-                return True
+                return True, "red_unfilled"
             
-            return False
+            # Зеленые незакрашенные: histogram > 0 И уменьшается
+            if current_hist > 0 and current_hist < previous_hist:
+                return True, "green_unfilled"
+            
+            return False, None
         except Exception as e:
             logging.error(f"MACD calculation error: {e}")
-            return False
+            return False, None
 
     def get_current_directions(self):
         """Get current PSAR directions for all timeframes"""
@@ -505,9 +508,12 @@ class TradingBot:
                 # Вычисляем MA условие на 1m таймфрейме
                 ma_condition = self.get_ma_condition(dfs["1m"])
                 
-                # Проверяем MACD красные незакрашенные полосы (для LONG)
-                macd_red_unfilled = self.check_macd_red_unfilled(dfs["1m"])
-                macd_status = "red_unfilled✅" if macd_red_unfilled else "no"
+                # Проверяем MACD незакрашенные полосы (для LONG)
+                macd_ok, macd_type = self.check_macd_unfilled_for_long(dfs["1m"])
+                if macd_type:
+                    macd_status = f"{macd_type}✅"
+                else:
+                    macd_status = "no"
                 
                 logging.info(f"[{self.now()}] dirs => 1m:{dir_1m} 5m:{dir_5m} 15m:{dir_15m} | MA:{ma_condition} | MACD:{macd_status}")
                 
@@ -557,12 +563,12 @@ class TradingBot:
                         can_enter = False
                         
                         if dir_1m == "long":
-                            # LONG - проверяем MACD красные незакрашенные полосы
-                            if macd_red_unfilled:
+                            # LONG - проверяем MACD незакрашенные полосы (красные ИЛИ зеленые)
+                            if macd_ok:
                                 can_enter = True
-                                logging.info(f"LONG signal: 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition} MACD:red_unfilled✅")
+                                logging.info(f"LONG signal: 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition} MACD:{macd_status}")
                             else:
-                                logging.info(f"🚫 LONG signal blocked: 15m:{dir_15m} 1m:{dir_1m} MACD:{macd_status} (need red_unfilled)")
+                                logging.info(f"🚫 LONG signal blocked: 15m:{dir_15m} 1m:{dir_1m} MACD:{macd_status} (need red/green_unfilled)")
                         elif dir_1m == "short":
                             # SHORT - применяем MA фильтр
                             if ma_condition == "short":

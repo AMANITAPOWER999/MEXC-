@@ -29,7 +29,9 @@ Preferred communication style: Simple, everyday language.
 - **Entry Condition**: A position is opened when conditions are met:
     1. 15m SAR direction aligns with 1m SAR direction
     2. Additional filters:
-        - For LONG: MACD red unfilled bars required (histogram < 0 AND growing - sign of reversal up)
+        - For LONG: MACD unfilled bars required - either:
+            * Red unfilled: histogram < 0 AND growing (разворот вверх)
+            * Green unfilled: histogram > 0 AND decreasing (коррекция вверх)
         - For SHORT: MA filter required - MA(10) > MA(5) (calculated on 1m timeframe)
 - **Exit Condition**: A position is closed when the 1m SAR direction changes.
 - **Risk Management**:
