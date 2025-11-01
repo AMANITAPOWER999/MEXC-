@@ -6,7 +6,7 @@
   "last_trade_time": "2025-11-01T11:59:37.199171",
   "last_1m_dir": "long",
   "one_min_flip_count": 0,
-  "skip_next_signal": true,
+  "skip_next_signal": false,
   "trades": [
     {
       "time": "2025-11-01T11:59:06.835318",
