@@ -1,22 +1,35 @@
 {
-  "balance": 754.969960416496,
-  "available": 679.4729643748464,
-  "in_position": true,
-  "position": {
-    "side": "short",
-    "entry_price": 3870.12,
-    "size_base": 9.753831411125441,
-    "notional": 37748.498020824794,
-    "margin": 75.4969960416496,
-    "entry_time": "2025-11-01T14:08:53.932624",
-    "close_time_seconds": 656,
-    "trade_number": 146
-  },
-  "last_trade_time": "2025-11-01T14:08:53.932624",
+  "balance": 778.4524947594483,
+  "available": 778.4524947594483,
+  "in_position": false,
+  "position": null,
+  "last_trade_time": "2025-11-01T14:33:33.016515",
   "last_1m_dir": "short",
   "one_min_flip_count": 0,
   "skip_next_signal": false,
   "trades": [
+    {
+      "time": "2025-11-01T14:33:02.247543",
+      "side": "short",
+      "entry_price": 3862.37,
+      "exit_price": 3865.5,
+      "size_base": 10.669770872108867,
+      "pnl": -45.75956370669405,
+      "notional": 41210.602923307124,
+      "duration": "2\u043c 0\u0441",
+      "close_reason": "sar_reversal"
+    },
+    {
+      "time": "2025-11-01T14:18:05.639644",
+      "side": "short",
+      "entry_price": 3870.12,
+      "exit_price": 3861.86,
+      "size_base": 9.753831411125441,
+      "pnl": 69.2420980496464,
+      "notional": 37748.498020824794,
+      "duration": "9\u043c 11\u0441",
+      "close_reason": "sar_reversal"
+    },
     {
       "time": "2025-11-01T13:48:04.542024",
       "side": "short",
@@ -214,29 +227,7 @@
       "notional": 44730.625819544715,
       "duration": "7\u043c 40\u0441",
       "close_reason": "sar_reversal"
-    },
-    {
-      "time": "2025-11-01T09:01:14.147447",
-      "side": "long",
-      "entry_price": 3878.27,
-      "exit_price": 3878.71,
-      "size_base": 11.642245899544667,
-      "pnl": -8.422943705647839,
-      "notional": 45151.7730048271,
-      "duration": "2\u043c 25\u0441",
-      "close_reason": "sar_reversal"
-    },
-    {
-      "time": "2025-11-01T08:56:03.856771",
-      "side": "long",
-      "entry_price": 3871.61,
-      "exit_price": 3876.32,
-      "size_base": 11.151240610731337,
-      "pnl": 39.57036687827094,
-      "notional": 43173.25466091355,
-      "duration": "8\u043c 28\u0441",
-      "close_reason": "sar_reversal"
     }
   ],
-  "telegram_trade_counter": 146
+  "telegram_trade_counter": 147
 }
