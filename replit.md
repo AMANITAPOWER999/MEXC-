@@ -25,8 +25,12 @@ Preferred communication style: Simple, everyday language.
 - **Threading Model**: A main Flask thread and a background trading thread ensure continuous market monitoring.
 
 ## Trading Strategy
-- **Algorithm**: Simplified Parabolic SAR strategy.
-- **Entry Condition**: A position is opened when the 15m SAR direction aligns with the 1m SAR direction.
+- **Algorithm**: Parabolic SAR strategy with Moving Average filter.
+- **Entry Condition**: A position is opened when ALL conditions are met:
+    1. 15m SAR direction aligns with 1m SAR direction
+    2. MA filter allows entry:
+        - For LONG: MA(10) < MA(5) (calculated on 1m timeframe)
+        - For SHORT: MA(10) > MA(5) (calculated on 1m timeframe)
 - **Exit Condition**: A position is closed when the 1m SAR direction changes.
 - **Risk Management**:
     - Position Sizing: 10% of the current balance is used for each trade, dynamically calculated.

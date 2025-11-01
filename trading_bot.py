@@ -138,6 +138,28 @@ class TradingBot:
         last_close = df["close"].iloc[-1]
         return "long" if last_close > last_psar else "short"
 
+    def get_ma_condition(self, df: pd.DataFrame):
+        """
+        Вычисляет MA(5) и MA(10) и возвращает разрешенное направление:
+        - 'long' если MA(10) < MA(5) (разрешение на LONG)
+        - 'short' если MA(10) > MA(5) (разрешение на SHORT)
+        - None если недостаточно данных
+        """
+        if df is None or len(df) < 10:
+            return None
+        try:
+            close_series = pd.Series(df["close"].values)
+            ma5 = close_series.rolling(window=5).mean().iloc[-1]
+            ma10 = close_series.rolling(window=10).mean().iloc[-1]
+            
+            if ma10 < ma5:
+                return "long"  # Разрешение на открытие LONG
+            else:
+                return "short"  # Разрешение на открытие SHORT
+        except Exception as e:
+            logging.error(f"MA calculation error: {e}")
+            return None
+
     def get_current_directions(self):
         """Get current PSAR directions for all timeframes"""
         directions = {}
@@ -450,7 +472,11 @@ class TradingBot:
                 dir_1m = dirs["1m"]
                 dir_5m = dirs["5m"]
                 dir_15m = dirs["15m"]
-                logging.info(f"[{self.now()}] dirs => 1m:{dir_1m} 5m:{dir_5m} 15m:{dir_15m}")
+                
+                # Вычисляем MA условие на 1m таймфрейме
+                ma_condition = self.get_ma_condition(dfs["1m"])
+                
+                logging.info(f"[{self.now()}] dirs => 1m:{dir_1m} 5m:{dir_5m} 15m:{dir_15m} | MA:{ma_condition}")
                 
                 # Store current SAR directions for sheets reporting
                 self._current_sar_directions = dirs
@@ -492,20 +518,25 @@ class TradingBot:
                     # Сохраняем текущее направление для отслеживания смен
                     state["last_1m_dir"] = dir_1m
                     
-                    # Вход когда 15m и 1m SAR совпадают (только если не нужно пропускать)
+                    # Вход когда 15m и 1m SAR совпадают И MA фильтр разрешает (только если не нужно пропускать)
                     if dir_1m in ["long", "short"] and dir_1m == dir_15m and not state["skip_next_signal"]:
-                        # вход в сторону SAR
-                        side = "buy" if dir_1m == "long" else "sell"
-                        price = self.get_current_price()
-                        # compute order size
-                        size_base, notional = self.compute_order_size_usdt(state["balance"], price if price > 0 else 1.0)
-                        logging.info(f"Signal to OPEN {side} — 15m:{dir_15m} 1m:{dir_1m} size_base={size_base:.6f} notional=${notional:.2f} price={price}")
-                        
-                        # Place order (маржа уже вычитается в place_market_order)
-                        pos = self.place_market_order(side, amount_base=size_base)
-                        
-                        self.save_state_to_file()
-                        time.sleep(1)
+                        # Проверяем MA фильтр
+                        if ma_condition is not None and ma_condition == dir_1m:
+                            # вход в сторону SAR (MA разрешает)
+                            side = "buy" if dir_1m == "long" else "sell"
+                            price = self.get_current_price()
+                            # compute order size
+                            size_base, notional = self.compute_order_size_usdt(state["balance"], price if price > 0 else 1.0)
+                            logging.info(f"Signal to OPEN {side} — 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition}✅ size_base={size_base:.6f} notional=${notional:.2f} price={price}")
+                            
+                            # Place order (маржа уже вычитается в place_market_order)
+                            pos = self.place_market_order(side, amount_base=size_base)
+                            
+                            self.save_state_to_file()
+                            time.sleep(1)
+                        else:
+                            # SAR совпадают, но MA фильтр блокирует
+                            logging.info(f"🚫 SAR signal blocked by MA filter: 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition}")
                     elif state["skip_next_signal"] and dir_1m in ["long", "short"] and dir_1m == dir_15m:
                         logging.info(f"🔄 Skip flag active: 15m:{dir_15m} = 1m:{dir_1m} (will trade after next 1m change)")
                     else:
