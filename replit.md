@@ -25,14 +25,8 @@ Preferred communication style: Simple, everyday language.
 - **Threading Model**: A main Flask thread and a background trading thread ensure continuous market monitoring.
 
 ## Trading Strategy
-- **Algorithm**: Parabolic SAR strategy with MACD filter (for LONG) and MA filter (for SHORT only).
-- **Entry Condition**: A position is opened when conditions are met:
-    1. 15m SAR direction aligns with 1m SAR direction
-    2. Additional filters:
-        - For LONG: MACD unfilled bars required - either:
-            * Red unfilled: histogram < 0 AND growing (разворот вверх)
-            * Green unfilled: histogram > 0 AND decreasing (коррекция вверх)
-        - For SHORT: MA filter required - MA(10) > MA(5) (calculated on 1m timeframe)
+- **Algorithm**: Pure Parabolic SAR strategy (SAR-only, no additional filters).
+- **Entry Condition**: A position is opened when 15m SAR direction aligns with 1m SAR direction (for both LONG and SHORT).
 - **Exit Condition**: A position is closed when the 1m SAR direction changes.
 - **Risk Management**:
     - Position Sizing: 10% of the current balance is used for each trade, dynamically calculated.
@@ -54,7 +48,7 @@ Preferred communication style: Simple, everyday language.
 # External Dependencies
 
 ## Trading Exchange
-- **MEXC API**: Used for cryptocurrency exchange integration, primarily with ETH/USDT.
+- **ASCENDEX API**: Used for cryptocurrency exchange integration, primarily with ETH/USDT.
 - **ccxt library**: Employed for unified exchange API interaction, market data, and order execution.
 
 ## Notification Services
