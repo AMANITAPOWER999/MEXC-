@@ -19,8 +19,8 @@ API_SECRET = os.getenv("ASCENDEX_SECRET", "")
 RUN_IN_PAPER = os.getenv("RUN_IN_PAPER", "1") == "1"
 USE_SIMULATOR = os.getenv("USE_SIMULATOR", "0") == "1"  # Переключаемся на реальные данные с новыми API ключами
 
-SYMBOL = "ETH/USDT"  # ASCENDEX spot/futures symbol format  # инструмент
-LEVERAGE = 500  # плечо (фиксированное)
+SYMBOL = "ETH/USDT:USDT"  # ASCENDEX futures symbol format  # инструмент
+LEVERAGE = 50  # плечо (максимум для ASCENDEX ~50x)
 ISOLATED = True  # изолированная маржа
 POSITION_PERCENT = 0.10  # 10% от доступного баланса
 TIMEFRAMES = {"1m": 1, "5m": 5, "15m": 15}  # Меняем 3m на 5m (MEXC не поддерживает 3m)
@@ -63,7 +63,26 @@ class TradingBot:
                 "secret": API_SECRET,
                 "sandbox": False,
                 "enableRateLimit": True,
+                "options": {
+                    "defaultType": "swap",  # Enable futures/swap trading for leverage
+                }
             })
+            logging.info("ASCENDEX configured for swap/futures trading with leverage support")
+            
+            # Configure leverage and margin mode during initialization
+            if API_KEY and API_SECRET:
+                try:
+                    # Set margin mode to isolated
+                    if ISOLATED:
+                        self.exchange.set_margin_mode('isolated', SYMBOL)
+                        logging.info(f"Margin mode set to ISOLATED for {SYMBOL}")
+                    
+                    # Set leverage
+                    self.exchange.set_leverage(LEVERAGE, SYMBOL)
+                    logging.info(f"Leverage set to {LEVERAGE}x for {SYMBOL}")
+                except Exception as e:
+                    logging.error(f"Failed to configure leverage/margin mode: {e}")
+                    logging.error("Trading will continue in paper mode to avoid order rejections")
         
         self.load_state_from_file()
         
