@@ -7,19 +7,19 @@ from datetime import datetime, timedelta
 
 import ccxt
 import pandas as pd
-from ta.trend import PSARIndicator, MACD
+from ta.trend import PSARIndicator
 import logging
 from market_simulator import MarketSimulator
 from signal_sender import SignalSender
 # Google Sheets integration removed
 
 # ========== Конфигурация ==========
-API_KEY = os.getenv("MEXC_API_KEY", "")
-API_SECRET = os.getenv("MEXC_SECRET", "")
+API_KEY = os.getenv("ASCENDEX_API_KEY", "")
+API_SECRET = os.getenv("ASCENDEX_SECRET", "")
 RUN_IN_PAPER = os.getenv("RUN_IN_PAPER", "1") == "1"
 USE_SIMULATOR = os.getenv("USE_SIMULATOR", "0") == "1"  # Переключаемся на реальные данные с новыми API ключами
 
-SYMBOL = "ETH/USDT"  # MEXC spot/futures symbol format  # инструмент
+SYMBOL = "ETH/USDT"  # ASCENDEX spot/futures symbol format  # инструмент
 LEVERAGE = 500  # плечо (фиксированное)
 ISOLATED = True  # изолированная маржа
 POSITION_PERCENT = 0.10  # 10% от доступного баланса
@@ -56,9 +56,9 @@ class TradingBot:
             self.simulator = MarketSimulator(initial_price=60000, volatility=0.02)
             self.exchange = None
         else:
-            logging.info("Initializing MEXC exchange connection")
+            logging.info("Initializing ASCENDEX exchange connection")
             self.simulator = None
-            self.exchange = ccxt.mexc({
+            self.exchange = ccxt.ascendex({
                 "apiKey": API_KEY,
                 "secret": API_SECRET,
                 "sandbox": False,
@@ -138,59 +138,6 @@ class TradingBot:
         last_close = df["close"].iloc[-1]
         return "long" if last_close > last_psar else "short"
 
-    def get_ma_condition(self, df: pd.DataFrame):
-        """
-        Вычисляет MA(5) и MA(10) и возвращает разрешенное направление:
-        - 'long' если MA(10) < MA(5) (разрешение на LONG)
-        - 'short' если MA(10) > MA(5) (разрешение на SHORT)
-        - None если недостаточно данных
-        """
-        if df is None or len(df) < 10:
-            return None
-        try:
-            close_series = pd.Series(df["close"].values)
-            ma5 = close_series.rolling(window=5).mean().iloc[-1]
-            ma10 = close_series.rolling(window=10).mean().iloc[-1]
-            
-            if ma10 < ma5:
-                return "long"  # Разрешение на открытие LONG
-            else:
-                return "short"  # Разрешение на открытие SHORT
-        except Exception as e:
-            logging.error(f"MA calculation error: {e}")
-            return None
-
-    def check_macd_unfilled_for_long(self, df: pd.DataFrame):
-        """
-        Проверяет условия MACD незакрашенных полос для LONG:
-        1. Красные незакрашенные: histogram < 0 И растет (разворот вверх)
-        2. Зеленые незакрашенные: histogram > 0 И уменьшается (коррекция вверх)
-        """
-        if df is None or len(df) < 35:  # Нужно минимум 35 свечей для MACD
-            return False, None
-        try:
-            close_series = pd.Series(df["close"].values)
-            macd_indicator = MACD(close=close_series, window_slow=26, window_fast=12, window_sign=9)
-            histogram = macd_indicator.macd_diff()
-            
-            if histogram is None or len(histogram) < 2:
-                return False, None
-            
-            current_hist = histogram.iloc[-1]
-            previous_hist = histogram.iloc[-2]
-            
-            # Красные незакрашенные: histogram < 0 И растет (становится меньше отрицательным)
-            if current_hist < 0 and current_hist > previous_hist:
-                return True, "red_unfilled"
-            
-            # Зеленые незакрашенные: histogram > 0 И уменьшается
-            if current_hist > 0 and current_hist < previous_hist:
-                return True, "green_unfilled"
-            
-            return False, None
-        except Exception as e:
-            logging.error(f"MACD calculation error: {e}")
-            return False, None
 
     def get_current_directions(self):
         """Get current PSAR directions for all timeframes"""
@@ -505,17 +452,7 @@ class TradingBot:
                 dir_5m = dirs["5m"]
                 dir_15m = dirs["15m"]
                 
-                # Вычисляем MA условие на 1m таймфрейме
-                ma_condition = self.get_ma_condition(dfs["1m"])
-                
-                # Проверяем MACD незакрашенные полосы (для LONG)
-                macd_ok, macd_type = self.check_macd_unfilled_for_long(dfs["1m"])
-                if macd_type:
-                    macd_status = f"{macd_type}✅"
-                else:
-                    macd_status = "no"
-                
-                logging.info(f"[{self.now()}] dirs => 1m:{dir_1m} 5m:{dir_5m} 15m:{dir_15m} | MA:{ma_condition} | MACD:{macd_status}")
+                logging.info(f"[{self.now()}] SAR directions => 1m:{dir_1m} 5m:{dir_5m} 15m:{dir_15m}")
                 
                 # Store current SAR directions for sheets reporting
                 self._current_sar_directions = dirs
@@ -558,38 +495,22 @@ class TradingBot:
                     state["last_1m_dir"] = dir_1m
                     
                     # Вход когда 15m и 1m SAR совпадают (только если не нужно пропускать)
+                    # SAR-ONLY стратегия: вход при совпадении 15m и 1m SAR
                     if dir_1m in ["long", "short"] and dir_1m == dir_15m and not state["skip_next_signal"]:
-                        # MA фильтр применяется ТОЛЬКО для SHORT позиций
-                        can_enter = False
+                        logging.info(f"✅ Entry signal: 15m SAR = 1m SAR = {dir_1m.upper()}")
                         
-                        if dir_1m == "long":
-                            # LONG - проверяем MACD незакрашенные полосы (красные ИЛИ зеленые)
-                            if macd_ok:
-                                can_enter = True
-                                logging.info(f"LONG signal: 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition} MACD:{macd_status}")
-                            else:
-                                logging.info(f"🚫 LONG signal blocked: 15m:{dir_15m} 1m:{dir_1m} MACD:{macd_status} (need red/green_unfilled)")
-                        elif dir_1m == "short":
-                            # SHORT - применяем MA фильтр
-                            if ma_condition == "short":
-                                can_enter = True
-                                logging.info(f"SHORT signal: 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition}✅ (MA confirms SHORT)")
-                            else:
-                                logging.info(f"🚫 SHORT signal blocked by MA filter: 15m:{dir_15m} 1m:{dir_1m} MA:{ma_condition}")
+                        # вход в позицию
+                        side = "buy" if dir_1m == "long" else "sell"
+                        price = self.get_current_price()
+                        # compute order size
+                        size_base, notional = self.compute_order_size_usdt(state["balance"], price if price > 0 else 1.0)
+                        logging.info(f"Signal to OPEN {side} — size_base={size_base:.6f} notional=${notional:.2f} price={price}")
                         
-                        if can_enter:
-                            # вход в позицию
-                            side = "buy" if dir_1m == "long" else "sell"
-                            price = self.get_current_price()
-                            # compute order size
-                            size_base, notional = self.compute_order_size_usdt(state["balance"], price if price > 0 else 1.0)
-                            logging.info(f"Signal to OPEN {side} — size_base={size_base:.6f} notional=${notional:.2f} price={price}")
-                            
-                            # Place order (маржа уже вычитается в place_market_order)
-                            pos = self.place_market_order(side, amount_base=size_base)
-                            
-                            self.save_state_to_file()
-                            time.sleep(1)
+                        # Place order (маржа уже вычитается в place_market_order)
+                        pos = self.place_market_order(side, amount_base=size_base)
+                        
+                        self.save_state_to_file()
+                        time.sleep(1)
                     elif state["skip_next_signal"] and dir_1m in ["long", "short"] and dir_1m == dir_15m:
                         logging.info(f"🔄 Skip flag active: 15m:{dir_15m} = 1m:{dir_1m} (will trade after next 1m change)")
                     else:

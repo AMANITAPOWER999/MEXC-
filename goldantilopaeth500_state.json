@@ -1,22 +1,24 @@
 {
-  "balance": 1586.8538382142403,
-  "available": 1428.1684543928163,
-  "in_position": true,
-  "position": {
-    "side": "long",
-    "entry_price": 3698.56,
-    "size_base": 21.45231979762719,
-    "notional": 79342.69191071202,
-    "margin": 158.68538382142404,
-    "entry_time": "2025-11-03T13:13:13.150664",
-    "close_time_seconds": 670,
-    "trade_number": 323
-  },
-  "last_trade_time": "2025-11-03T13:13:13.150664",
+  "balance": 1576.5659921135343,
+  "available": 1576.5659921135343,
+  "in_position": false,
+  "position": null,
+  "last_trade_time": "2025-11-03T13:20:18.133156",
   "last_1m_dir": "long",
   "one_min_flip_count": 0,
   "skip_next_signal": false,
   "trades": [
+    {
+      "time": "2025-11-03T13:20:02.219307",
+      "side": "long",
+      "entry_price": 3698.56,
+      "exit_price": 3699.19,
+      "size_base": 21.45231979762719,
+      "pnl": -10.287846100706131,
+      "notional": 79342.69191071202,
+      "duration": "6\u043c 49\u0441",
+      "close_reason": "sar_reversal"
+    },
     {
       "time": "2025-11-03T13:06:39.607700",
       "side": "long",
@@ -224,17 +226,6 @@
       "pnl": 327.41601796028806,
       "notional": 112668.5037074188,
       "duration": "7\u043c 44\u0441",
-      "close_reason": "sar_reversal"
-    },
-    {
-      "time": "2025-11-03T09:48:03.327435",
-      "side": "long",
-      "entry_price": 3705.5,
-      "exit_price": 3705.15,
-      "size_base": 31.01749832099935,
-      "pnl": -45.336726420885874,
-      "notional": 114935.34002846309,
-      "duration": "3\u043c 49\u0441",
       "close_reason": "sar_reversal"
     }
   ],
