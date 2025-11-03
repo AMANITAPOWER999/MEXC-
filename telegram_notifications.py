@@ -173,10 +173,12 @@ Please check the bot status and logs.
     
     def add_subscriber(self, chat_id):
         """Add a new subscriber"""
-        if chat_id not in self.chat_ids:
-            self.chat_ids.append(chat_id)
-            logging.info(f"Added new Telegram subscriber: {chat_id}")
+        chat_id_str = str(chat_id)
+        if chat_id_str not in self.chat_ids:
+            self.chat_ids.append(chat_id_str)
+            logging.info(f"✅ Added new Telegram subscriber: {chat_id_str} (Total: {len(self.chat_ids)})")
             return True
+        logging.info(f"ℹ️ User {chat_id_str} already subscribed")
         return False
     
     def is_owner(self, user_id):
@@ -190,16 +192,23 @@ Please check the bot status and logs.
             chat_id = message.get('chat', {}).get('id')
             text = message.get('text', '').strip()
             
-            if not self.is_owner(user_id):
-                # Send access denied message
-                self.send_access_denied(chat_id)
-                return False
+            # Handle /start command - subscribe new users
+            if text.lower() == '/start':
+                is_new = self.add_subscriber(str(chat_id))
+                self.send_welcome_message(chat_id, is_new)
+                return True
             
-            # Handle owner commands
-            if text.lower() in ['/start', '/help']:
+            # Handle other commands
+            if text.lower() == '/help':
                 self.send_help_message(chat_id)
             elif text.lower() == '/status':
                 self.send_bot_status_on_demand(chat_id)
+            elif text.lower() == '/subscribe':
+                is_new = self.add_subscriber(str(chat_id))
+                if is_new:
+                    self.send_message_to_chat(chat_id, "✅ You are now subscribed to trading notifications!")
+                else:
+                    self.send_message_to_chat(chat_id, "✅ You are already subscribed!")
             else:
                 # Unknown command
                 self.send_message_to_chat(chat_id, "Unknown command. Use /help to see available commands.")
@@ -210,25 +219,64 @@ Please check the bot status and logs.
             logging.error(f"Error handling Telegram message: {e}")
             return False
     
-    def send_access_denied(self, chat_id):
-        """Send access denied message to unauthorized users"""
-        message = "👋 Welcome! This trading bot is now open for everyone. Use /help to see available commands."
+    def send_welcome_message(self, chat_id, is_new_subscriber):
+        """Send welcome message to new or returning users"""
+        if is_new_subscriber:
+            message = """
+🎉 <b>Welcome to ETH/USDT Trading Bot!</b>
+
+✅ You are now subscribed to real-time trading notifications!
+
+<b>What you'll receive:</b>
+• 📈 Position opened/closed alerts
+• 💰 Profit/Loss updates
+• 🚨 Important trading signals
+• ⚡ Bot status changes
+
+<b>Available commands:</b>
+/status - Check current bot status
+/help - Show all commands
+/subscribe - Subscribe to notifications
+
+🤖 <b>Strategy:</b> Parabolic SAR + MACD
+💼 <b>Pair:</b> ETH/USDT x500
+📊 <b>Mode:</b> Paper Trading
+
+Let's make some profits! 🚀
+            """.strip()
+        else:
+            message = """
+👋 <b>Welcome back!</b>
+
+You are already subscribed to trading notifications.
+
+Use /help to see available commands.
+            """.strip()
         self.send_message_to_chat(chat_id, message)
     
     def send_help_message(self, chat_id):
         """Send help message to all users"""
         message = """
-🤖 <b>Trading Bot Commands (Open Access)</b>
+🤖 <b>Trading Bot Commands</b>
 
+/start - Subscribe to notifications
 /status - Check bot status and balance
+/subscribe - Subscribe to alerts
 /help - Show this help message
 
-📢 This bot is now open for everyone!
+📢 <b>This bot is open for everyone!</b>
 
-Available notifications:
-• Positions opened/closed
-• Trading errors
-• Bot status updates
+<b>Notifications you'll receive:</b>
+• 📈 Positions opened/closed
+• 💰 P&L updates
+• 🚨 Trading signals
+• ⚡ Bot status updates
+
+<b>Trading Info:</b>
+• Strategy: Parabolic SAR + MACD
+• Pair: ETH/USDT
+• Leverage: x500
+• Mode: Paper Trading
         """.strip()
         self.send_message_to_chat(chat_id, message)
     

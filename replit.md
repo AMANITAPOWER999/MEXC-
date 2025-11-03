@@ -58,7 +58,9 @@ Preferred communication style: Simple, everyday language.
 - **ccxt library**: Employed for unified exchange API interaction, market data, and order execution.
 
 ## Notification Services
-- **Telegram Bot API**: Used for real-time trade notifications and alerts, with bot token and chat ID configured via environment variables.
+- **Telegram Bot API**: Used for real-time trade notifications and alerts. The bot is **open for everyone** - any user can send `/start` to subscribe and receive trading notifications.
+- **Webhook Integration**: Telegram bot uses webhook to receive incoming messages and automatically add new subscribers.
+- **Multi-User Support**: Bot maintains a list of all subscribed users and sends notifications to all of them simultaneously.
 
 ## Technical Analysis
 - **Python TA library**: Utilized for Parabolic SAR indicator calculations.
