@@ -30,7 +30,7 @@ Preferred communication style: Simple, everyday language.
 - **Exit Condition**: A position is closed when the 1m SAR direction changes.
 - **Risk Management**:
     - Position Sizing: 10% of the current balance is used for each trade, dynamically calculated.
-    - Leverage: x50 leverage is applied (ASCENDEX maximum).
+    - Leverage: x500 leverage is applied.
     - Trade Duration: Each position has a random close time between 8 to 13 minutes (480-780 seconds).
 - **Operating Mode**: Paper trading mode is active with a starting balance of $100.
 - **Instrument**: ETH/USDT.
