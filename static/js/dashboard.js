@@ -308,6 +308,7 @@ class TradingDashboard {
         if (pnlElement && currentPrice) {
             const entryPrice = parseFloat(position.entry_price);
             const size = parseFloat(position.size_base);
+            const notional = parseFloat(position.notional || (entryPrice * size));
             let pnl;
             
             if (position.side === 'long') {
@@ -316,8 +317,12 @@ class TradingDashboard {
                 pnl = (entryPrice - currentPrice) * size;
             }
             
-            pnlElement.textContent = `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} USDT`;
-            pnlElement.className = colorClass;
+            // Учитываем комиссию 0.03%, как в боте
+            const fee = Math.abs(notional) * 0.0003;
+            const pnlAfterFee = pnl - fee;
+            
+            pnlElement.textContent = `${pnlAfterFee >= 0 ? '+' : ''}$${pnlAfterFee.toFixed(2)} USDT`;
+            pnlElement.className = pnlAfterFee >= 0 ? 'text-success fw-bold' : 'text-danger fw-bold';
         }
     }
 
