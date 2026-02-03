@@ -82,6 +82,10 @@ def api_status():
         if bot_instance:
             directions = bot_instance.get_current_directions()
         
+        # Если bot_instance еще не вернул данные, пробуем взять из state
+        if not directions or all(v is None for v in directions.values()):
+            directions = state.get('sar_directions', {tf: None for tf in ['1m', '5m', '15m']})
+        
         # Получаем текущую цену
         current_price = bot_instance.get_current_price() if bot_instance else 3000.0
         

@@ -194,7 +194,7 @@ class TradingDashboard {
     }
 
     updateSARDirections(directions) {
-        console.log('updateSARDirections called with:', directions);
+        if (!directions) return;
         
         const timeframes = ['1m', '5m', '15m'];
         let allMatch = true;
@@ -205,15 +205,13 @@ class TradingDashboard {
             const container = document.getElementById(`sar-${tf}-container`);
             const direction = directions[tf];
             
-            console.log(`Processing ${tf}: element=${element}, container=${container}, direction=${direction}`);
-            
             if (element && container) {
                 element.className = 'badge sar-badge';
                 
                 if (direction === 'long') {
                     element.textContent = 'LONG';
                     element.classList.add('bg-success');
-                    container.classList.remove('text-danger');
+                    container.classList.remove('text-danger', 'text-muted');
                     container.classList.add('text-success');
                     if (matchDirection === null) {
                         matchDirection = 'long';
@@ -223,7 +221,7 @@ class TradingDashboard {
                 } else if (direction === 'short') {
                     element.textContent = 'SHORT';
                     element.classList.add('bg-danger');
-                    container.classList.remove('text-success');
+                    container.classList.remove('text-success', 'text-muted');
                     container.classList.add('text-danger');
                     if (matchDirection === null) {
                         matchDirection = 'short';
@@ -234,8 +232,11 @@ class TradingDashboard {
                     element.textContent = 'N/A';
                     element.classList.add('bg-secondary');
                     container.classList.remove('text-success', 'text-danger');
+                    container.classList.add('text-muted');
                     allMatch = false;
                 }
+            } else {
+                allMatch = false;
             }
         });
         
