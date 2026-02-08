@@ -1,95 +1,51 @@
-import os
 import requests
 import logging
-from typing import Literal
 
 class SignalSender:
-    """Отправка торговых сигналов на внешний сервис"""
+    """Отправка торговых сигналов на внешний сервис через ngrok"""
     
     def __init__(self):
-        # Hardcoded webhook URL (bypassing Replit Secrets issue)
-        self.webhook_url = 'https://traci-unflashy-questingly.ngrok-free.dev/trade/start'
-        self.auth_token = os.getenv('SIGNAL_AUTH_TOKEN', '')
-        self.target_url = "https://www.mexc.com/ru-RU/futures/ETH_USDT"
-        self.enabled = bool(self.webhook_url)
+        # Базовый URL из запроса пользователя
+        self.base_url = "https://traci-unflashy-questingly.ngrok-free.dev/trades"
+        # Параметры из примера curl
+        self.target_url = "https://www.mexc.com/ru-RU/futures/prediction-futures/BTC_USDT"
+        self.quantity = "5"
+        self.time_unit = "M10"
         
-        if not self.enabled:
-            logging.warning("Signal sender disabled: SIGNAL_WEBHOOK_URL not configured")
-        else:
-            logging.info(f"Signal sender enabled: {self.webhook_url}")
-    
-    def send_signal(
-        self, 
-        position_type: Literal["LONG", "SHORT"],
-        mode: Literal["OPEN", "CLOSE"]
-    ):
+    def send_signal(self, direction: str):
         """
-        Отправка сигнала на внешний сервис
-        
-        Args:
-            position_type: Тип позиции - "LONG" или "SHORT"
-            mode: Режим - "OPEN" (открытие) или "CLOSE" (закрытие)
+        Отправка вебхука с параметрами
+        direction: 'Up' для лонга, 'Down' для шорта
         """
-        if not self.enabled:
-            logging.debug(f"Signal not sent (disabled): {position_type} {mode}")
-            return False
-        
-        # Преобразуем в правильный формат с заглавной буквы
-        position_capitalized = position_type.capitalize()  # LONG -> Long, SHORT -> Short
-        
-        payload = {
-            "settings": {
-                "targetUrl": self.target_url,
-                "openType": position_capitalized,
-                "openPercent": 10,
-                "closeType": position_capitalized,
-                "closePercent": 100,
-                "mode": mode
-            }
+        params = {
+            'targetUrl': self.target_url,
+            'quantity': self.quantity,
+            'timeUnit': self.time_unit,
+            'orderDirection': direction
         }
-        
-        headers = {
-            "Content-Type": "application/json"
-        }
-        
-        if self.auth_token:
-            headers["Authorization"] = f"Bearer {self.auth_token}"
         
         try:
-            logging.info(f"Sending signal: {position_type} {mode} to {self.webhook_url}")
-            response = requests.post(
-                self.webhook_url,
-                json=payload,
-                headers=headers,
-                timeout=30
-            )
-            
-            if response.status_code in [200, 201, 202]:
-                logging.info(f"✅ Signal sent successfully: {position_type} {mode} (status: {response.status_code})")
-                return True
-            else:
-                logging.error(f"❌ Signal failed: {response.status_code} - {response.text}")
-                return False
-                
-        except requests.exceptions.Timeout:
-            logging.error(f"⏱️ Signal timeout: {position_type} {mode}")
-            return False
+            logging.info(f"Sending webhook to {self.base_url} with params: {params}")
+            # Используем GET запрос как в curl --location (по умолчанию)
+            response = requests.get(self.base_url, params=params, timeout=15)
+            logging.info(f"Webhook response: {response.status_code} {response.text}")
+            return True
         except Exception as e:
-            logging.error(f"❌ Signal error: {e}")
+            logging.error(f"Failed to send webhook: {e}")
             return False
     
     def send_open_long(self):
-        """Отправка сигнала открытия LONG позиции"""
-        return self.send_signal("LONG", "OPEN")
-    
-    def send_close_long(self):
-        """Отправка сигнала закрытия LONG позиции"""
-        return self.send_signal("LONG", "CLOSE")
+        """Отправка сигнала открытия LONG (Up)"""
+        return self.send_signal("Up")
     
     def send_open_short(self):
-        """Отправка сигнала открытия SHORT позиции"""
-        return self.send_signal("SHORT", "OPEN")
+        """Отправка сигнала открытия SHORT (Down)"""
+        return self.send_signal("Down")
+    
+    def send_close_long(self):
+        """Заглушка для закрытия (не указано в curl)"""
+        pass
     
     def send_close_short(self):
-        """Отправка сигнала закрытия SHORT позиции"""
-        return self.send_signal("SHORT", "CLOSE")
+        """Заглушка для закрытия (не указано в curl)"""
+        pass
