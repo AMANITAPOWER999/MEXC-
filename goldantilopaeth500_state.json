@@ -1,13 +1,55 @@
 {
-  "balance": 141.24868546674836,
-  "available": 141.24868546674836,
-  "in_position": false,
-  "position": null,
-  "last_trade_time": "2026-02-08T10:27:19.349749",
-  "last_1m_dir": "short",
+  "balance": 106.05169393126354,
+  "available": 95.43324222871978,
+  "in_position": true,
+  "position": {
+    "side": "long",
+    "entry_price": 2110.53,
+    "size_base": 2.5155889048115307,
+    "notional": 5309.225851271881,
+    "margin": 10.618451702543762,
+    "entry_time": "2026-02-08T11:27:24.211645",
+    "close_time_seconds": 495,
+    "trade_number": 5
+  },
+  "last_trade_time": "2026-02-08T11:27:24.211645",
+  "last_1m_dir": "long",
   "one_min_flip_count": 0,
   "skip_next_signal": false,
   "trades": [
+    {
+      "time": "2026-02-08T11:19:22.151719",
+      "side": "long",
+      "entry_price": 2103.26,
+      "exit_price": 2096.69,
+      "size_base": 3.0401223210805237,
+      "pnl": -21.891853951410283,
+      "notional": 6394.167673035823,
+      "duration": "5\u043c 33\u0441",
+      "close_reason": "sar_reversal"
+    },
+    {
+      "time": "2026-02-08T11:01:20.438229",
+      "side": "short",
+      "entry_price": 2093.71,
+      "exit_price": 2096.49,
+      "size_base": 3.3218382815037595,
+      "pnl": -11.321200231089776,
+      "notional": 6954.9660283672365,
+      "duration": "8\u043c 26\u0441",
+      "close_reason": "sar_reversal"
+    },
+    {
+      "time": "2026-02-08T10:48:17.734431",
+      "side": "short",
+      "entry_price": 2093.58,
+      "exit_price": 2093.54,
+      "size_base": 3.373618546279273,
+      "pnl": -1.9839373529847597,
+      "notional": 7062.94031611936,
+      "duration": "4\u043c 58\u0441",
+      "close_reason": "sar_reversal"
+    },
     {
       "time": "2026-02-08T10:27:18.807105",
       "side": "short",
@@ -20,5 +62,5 @@
       "close_reason": "sar_reversal"
     }
   ],
-  "telegram_trade_counter": 1
+  "telegram_trade_counter": 5
 }

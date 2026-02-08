@@ -43,9 +43,9 @@ class SignalSender:
         return self.send_signal("Down")
     
     def send_close_long(self):
-        """Заглушка для закрытия (не указано в curl)"""
+        """Сигналы закрытия отключены по запросу пользователя"""
         pass
     
     def send_close_short(self):
-        """Заглушка для закрытия (не указано в curl)"""
+        """Сигналы закрытия отключены по запросу пользователя"""
         pass
