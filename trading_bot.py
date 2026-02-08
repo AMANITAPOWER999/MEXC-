@@ -501,7 +501,7 @@ class TradingBot:
                         time.sleep(1)
                         continue
 
-                # Если не в позиции — проверяем условие входа: SAR 15m и 1m совпадают
+                # Если не в позиции — проверяем условие входа: SAR 1m, 5m и 15m совпадают
                 else:
                     # Отслеживание смены 1m SAR для сброса флага пропуска
                     if state["last_1m_dir"] and state["last_1m_dir"] != dir_1m:
@@ -513,10 +513,9 @@ class TradingBot:
                     # Сохраняем текущее направление для отслеживания смен
                     state["last_1m_dir"] = dir_1m
                     
-                    # Вход когда 15m и 1m SAR совпадают (только если не нужно пропускать)
-                    # SAR-ONLY стратегия: вход при совпадении 15m и 1m SAR
-                    if dir_1m in ["long", "short"] and dir_1m == dir_15m and not state["skip_next_signal"]:
-                        logging.info(f"✅ Entry signal: 15m SAR = 1m SAR = {dir_1m.upper()}")
+                    # Вход когда 1m, 5m и 15m SAR совпадают (только если не нужно пропускать)
+                    if dir_1m in ["long", "short"] and dir_1m == dir_5m == dir_15m and not state["skip_next_signal"]:
+                        logging.info(f"✅ Entry signal: 1m = 5m = 15m SAR = {dir_1m.upper()}")
                         
                         # вход в позицию
                         side = "buy" if dir_1m == "long" else "sell"

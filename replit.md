@@ -26,7 +26,7 @@ Preferred communication style: Simple, everyday language.
 
 ## Trading Strategy
 - **Algorithm**: Pure Parabolic SAR strategy (SAR-only, no additional filters).
-- **Entry Condition**: A position is opened when 15m SAR direction aligns with 1m SAR direction (for both LONG and SHORT).
+- **Entry Condition**: A position is opened when 1m, 5m, and 15m SAR directions all align (all LONG or all SHORT).
 - **Exit Condition**: A position is closed when the 1m SAR direction changes.
 - **Risk Management**:
     - Position Sizing: 10% of the current balance is used for each trade, dynamically calculated.
