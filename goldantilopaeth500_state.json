@@ -1,21 +1,24 @@
 {
-  "balance": 100.0,
-  "available": 90.00154814072599,
-  "in_position": true,
-  "position": {
-    "side": "long",
-    "entry_price": 2325.01,
-    "size_base": 2.1501954527666567,
-    "notional": 4999.225929637005,
-    "margin": 9.99845185927401,
-    "entry_time": "2026-02-03T08:36:26.360278",
-    "close_time_seconds": 556,
-    "trade_number": 1
-  },
-  "last_trade_time": "2026-02-03T08:36:26.360278",
+  "balance": -372.41407388931714,
+  "available": -372.41407388931714,
+  "in_position": false,
+  "position": null,
+  "last_trade_time": "2026-02-08T10:18:14.276184",
   "last_1m_dir": "long",
   "one_min_flip_count": 0,
-  "skip_next_signal": false,
-  "trades": [],
+  "skip_next_signal": true,
+  "trades": [
+    {
+      "time": "2026-02-08T10:18:13.796633",
+      "side": "long",
+      "entry_price": 2325.01,
+      "exit_price": 2106.0,
+      "size_base": 2.1501954527666567,
+      "pnl": -472.4140738893171,
+      "notional": 4999.225929637005,
+      "duration": "7301\u043c 47\u0441",
+      "close_reason": "random_time"
+    }
+  ],
   "telegram_trade_counter": 1
 }
