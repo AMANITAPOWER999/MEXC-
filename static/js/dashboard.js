@@ -185,6 +185,19 @@ class TradingDashboard {
                 this.updateTrades(data.trades);
             }
 
+            // Update payouts
+            if (data.payouts) {
+                const btcUp = document.getElementById('btc-payout-up');
+                const btcDown = document.getElementById('btc-payout-down');
+                const ethUp = document.getElementById('eth-payout-up');
+                const ethDown = document.getElementById('eth-payout-down');
+
+                if (btcUp) btcUp.textContent = data.payouts.BTC.up;
+                if (btcDown) btcDown.textContent = data.payouts.BTC.down;
+                if (ethUp) ethUp.textContent = data.payouts.ETH.up;
+                if (ethDown) ethDown.textContent = data.payouts.ETH.down;
+            }
+
             this.lastUpdateTime = new Date();
         } catch (error) {
             console.error('Dashboard update error:', error);

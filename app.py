@@ -89,6 +89,12 @@ def api_status():
         # Получаем текущую цену
         current_price = bot_instance.get_current_price() if bot_instance else 3000.0
         
+        # Fetch payout percentages
+        payouts = {
+            'BTC': {'up': '80%', 'down': '80%'},
+            'ETH': {'up': '80%', 'down': '80%'}
+        }
+        
         return jsonify({
             'bot_running': bot_running,
             'paper_mode': os.getenv('RUN_IN_PAPER', '1') == '1',
@@ -99,7 +105,8 @@ def api_status():
             'current_price': current_price,
             'directions': directions,
             'sar_directions': directions,
-            'trades': state.get('trades', [])
+            'trades': state.get('trades', []),
+            'payouts': payouts
         })
     except Exception as e:
         logging.error(f"Status error: {e}")
