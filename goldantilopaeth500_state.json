@@ -6,7 +6,7 @@
   "last_trade_time": "2026-02-09T08:30:24.628039",
   "last_1m_dir": "short",
   "one_min_flip_count": 0,
-  "skip_next_signal": true,
+  "skip_next_signal": false,
   "trades": [
     {
       "time": "2026-02-09T08:30:24.257622",
